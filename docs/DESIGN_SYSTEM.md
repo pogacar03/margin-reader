@@ -1,0 +1,31 @@
+# Margin — Mac 阅读桌面设计规范（v0.6）
+
+用户方向：Apple 感、安静精致、双页原文为主角、右边类似 Codex 的低打扰会话。避免大色块、AI 模板卡片、厚重玻璃面板；保持真实阅读、高亮、搜索、动画和笔记链路。此为 Web 实现参考，**并非原生 macOS Liquid Glass API**。
+
+## 调研依据（2026-12-31）
+| 来源 | 用于 Margin 的判断 | GitHub Stars |
+| --- | --- | ---: |
+| [Apple HIG Materials](https://developer.apple.com/design/human-interface-guidelines/materials) | 玻璃只区分浮动功能和内容；正文不模糊。 | — |
+| [Apple HIG Toolbars](https://developer.apple.com/design/human-interface-guidelines/toolbars) | 依据阅读目的分组、缩窄不相撞、保留可访问名称。 | — |
+| [Books on Mac](https://support.apple.com/en-lamr/guide/books/ibks5f526382/mac) | 书页和实际阅读位置是主体，书架使用封面和续读。 | — |
+| [0xKoru/apple-hig-codex-skills — implement-apple-web-ui](https://github.com/0xKoru/apple-hig-codex-skills/blob/main/skills/implement-apple-web-ui/SKILL.md) | Web 语义控件、平台系统字体、主题变量、响应式及减弱透明。MIT，作为参考阅读，不执行安装脚本。 | 5 |
+| [LeoStehlik/no-slop-ui](https://github.com/LeoStehlik/no-slop-ui/blob/master/SKILL.md) | 删除重复信息、优先真实流程、相同数据状态截图对照，避免卡片堆叠。MIT，作为参考阅读。 | 527 |
+| [Anthropic frontend-design](https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md) | 从产品任务确定视觉方向，再实测与批评，而非模板套色。 | — |
+
+星数是调研时仓库显示值；不以星数证明安全或质量。未安装上述第三方技能、运行远程脚本或新增依赖，未复制 Apple 图标/字体资源。官方 HIG 优先于第三方总结。
+
+## 视觉规则
+- 一个稳定的阅读桌面：低饱和冷中性背景、原 PDF 内容不重排，书脊微阴影、封面配对和实际翻页照旧；工具条浮在书页外，不占 PDF 可选区。
+- 字体使用 OS 自带系统栈，不捆绑 Apple 专有字型；标题 14/16 px、正文 14 px/1.8 行高、辅助 11–12 px。Apple 蓝为单一操作/选中反馈，黄色只标注原文。
+- Glass 仅用于 3 组浮动阅读控件与临时选择菜单；真实材质是 CSS 的透明、细边和局部 backdrop filter。聊天与最终笔记使用连续不透明面；不用全屏彩色光晕。
+- 会话标题、源页引用、单一分段控件、连续可读回答；底部 composer 将解释、图解、搜索、笔记、附图用统一线性图标表达。窄屏收起文字但保留可访问名称。
+- 动画看作小型图形播放器：状态图直接显示有向边，避免重复文字清单；进度、前后步、播放、复位、速度；参数平铺为紧凑数值输入。保留数学逻辑、动画状态持久化。
+- 书架展示真实本地 PDF 封面缩略图与阅读进度，不造封面、不上传书籍。新增文档导入一次生成；历史书懒生成。保留导入、导出、还原、重命名、删除确认。
+- 夜间、减弱动效、减弱透明和高对比度各有样式；键盘焦点、语义角色与工具名不因视觉变更丢失。禁止用不可点击的装饰替代原控件。
+
+## 视觉验收
+在真实浏览器以相同原创 PDF 和 DEMO 数据检查 1440×900 / 1280×800 / 820×900 / 390×844；重点看三组工具不碰撞、书页不误裁、侧栏可调整、源引用和最终笔记可定位、真实动画数值正确。额外检查夜间、键盘焦点、减少动作设置、纯阅读模式、书架真实封面。截图须取自工作页面，不用 AI 设计稿冒充。
+
+本版本通过 20 项 Node 单测、两个旧/新增浏览器工作流，以及 test/browser/ui_quality.py。通过的视觉测试包含上述窗口尺寸、无工具条碰撞、键盘焦点、减少动作、真实封面和关闭侧栏。仍须在真实 Mac/Safari 验证系统材质、字号和原生包；未验证实时 Codex。不要因为换皮声称新增底层 AI 功能。
+
+截图：[最终笔记与动画](v0.6-animated-note.jpg) · [对话历史](v0.6-history.jpg) · [纯阅读](v0.6-focus.jpg) · [资料库](v0.6-library.jpg) · [夜间](v0.6-night.jpg) · [移动宽度](v0.6-mobile.jpg)。

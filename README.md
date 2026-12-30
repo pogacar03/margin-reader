@@ -85,3 +85,9 @@ Verification: seven Node tests passed, including facing-page mapping for both co
 测试：`npm test`（20 项，含数学/状态转换、索引、OCR 数据解析、旧读书功能）；`test/browser/reader_flow.py` 回归和 `test/browser/v5_features.py`（Playwright、ReportLab、Pillow、Chromium、Tesseract 英文包、可访问公开搜索来源）。在测试环境已实测 9 条真实公开搜索索引结果；Tesseract 识别自制扫描页、选择并高亮、刷新重开和备份恢复。云端 Codex CLI 显示已登录，但非交互 smoke test 因本机只读文件系统无法初始化 app-server，因此真实 AI 生成、附图传输及通用状态图质量未端到端验证，不能将 DEMO 当作真实模型结果。在实际 Mac 环境运行 npm start 并完成验证。
 
 截图：[动态线程池和最终笔记](docs/v0.5-animated-note.jpg) · [B+ 树分裂](docs/v0.5-bplus.jpg) · [全书搜索](docs/v0.5-search.jpg) · [真实公开搜索结果](docs/v0.5-live-search.jpg)。
+
+## v0.6 — Mac 视觉重构
+
+按 [Margin 设计规范及调研来源](docs/DESIGN_SYSTEM.md) 重做阅读工具、书页工作台、右侧会话、最终笔记与图解播放控件和资料库。三组克制的 CSS 玻璃工具条、单一系统蓝操作色、线性图标、原书字体完整保留、实体聊天背景，真实本地封面及进度，夜间与弱动效支持。没有引入第三方依赖，不是原生 Liquid Glass API。v0.5 功能保留；ISBN 仍未实现，实时 Codex 仍未验证。
+
+20 项 Node 测试与 reader_flow、v5_features、ui_quality 三个真实 Chromium 脚本通过。UI 检查的 1440、1280、820、390 宽度无工具重叠或横向溢出。实际截图见 [新版最终笔记](docs/v0.6-animated-note.jpg)、[纯阅读](docs/v0.6-focus.jpg)、[书架](docs/v0.6-library.jpg)、[夜间](docs/v0.6-night.jpg)。运行后建议在 MacBook 真机确认。

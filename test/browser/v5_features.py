@@ -19,7 +19,7 @@ with sync_playwright() as p:
  player.get_by_role('button',name='上一步').click();assert '1 / 9' in player.locator('.animation-controls').inner_text();player.get_by_role('button',name='下一步').click()
  page.locator('.card button',has_text='存为最终笔记').click();page.locator('.final-note-panel textarea').fill('我的最终笔记：线程池容量为线程数除以任务时长。')
  page.get_by_role('button',name='保存最终笔记').click();page.wait_for_function("document.querySelector('.final-note-panel .body')?.textContent.includes('我的最终笔记')")
- page.screenshot(path=screens+'/v0.5-animated-note.jpg',quality=90)
+ page.screenshot(path=screens+'/v0.6-animated-note.jpg',quality=90)
  page.get_by_role('button',name='下一跨页').click();page.wait_for_function("document.querySelector('#num').textContent.includes('4–5')")
  page.get_by_role('button',name='上一跨页').click();page.wait_for_selector('#left .highlight')
  b=page.locator('#left .highlight').first.bounding_box();page.mouse.click(b['x']+b['width']/2,b['y']+b['height']/2)
@@ -28,12 +28,12 @@ with sync_playwright() as p:
  assert page.locator('.animation-player input[data-param="workers"]').input_value()=='12'
  page.get_by_role('button',name='全书搜索').click();page.locator('#nav-input').fill('我的最终笔记');page.locator('#nav-form button').click();page.wait_for_selector('.nav-row',state='visible');assert '最终笔记' in page.locator('.nav-row').first.inner_text()
  page.locator('.nav-row').first.click();page.wait_for_selector('.final-note-panel .body')
- page.get_by_role('button',name='全书搜索').click();page.locator('#nav-input').fill('requests');page.locator('#nav-form button').click();page.wait_for_selector('.nav-row');page.wait_for_function("document.querySelector('#nav-hint').textContent.includes('6 / 6')");page.screenshot(path=screens+'/v0.5-search.jpg',quality=90);page.locator('#nav-close').click()
+ page.get_by_role('button',name='全书搜索').click();page.locator('#nav-input').fill('requests');page.locator('#nav-form button').click();page.wait_for_selector('.nav-row');page.wait_for_function("document.querySelector('#nav-hint').textContent.includes('6 / 6')");page.screenshot(path=screens+'/v0.6-search.jpg',quality=90);page.locator('#nav-close').click()
  page.locator('#num').click();page.locator('#nav-input').fill('5');page.locator('#nav-form button').click();page.wait_for_function("document.querySelector('#num').textContent.includes('4–5')")
- page.get_by_role('button',name='夜间模式').click();assert page.evaluate("document.documentElement.classList.contains('night')");page.get_by_role('button',name='夜间模式').click()
+ page.get_by_role('button',name='夜间模式').click();assert page.evaluate("document.documentElement.classList.contains('night')");page.screenshot(path=screens+'/v0.6-night.jpg',quality=92);page.get_by_role('button',name='夜间模式').click()
  # Real search; direct, explicit keyword only. Search sources may be unavailable on a user's network.
  page.once('dialog',lambda d:d.accept('B+ tree'));page.locator('#web-search').click();page.wait_for_selector('.citation-list a',timeout=25000);assert page.locator('.citation-list a').count()>0
- urls=page.locator('.citation-list a').evaluate_all('(a)=>a.map(x=>x.href)');assert all(u.startswith('https://') for u in urls);page.screenshot(path=screens+'/v0.5-live-search.jpg',quality=90)
+ urls=page.locator('.citation-list a').evaluate_all('(a)=>a.map(x=>x.href)');assert all(u.startswith('https://') for u in urls);page.screenshot(path=screens+'/v0.6-live-search.jpg',quality=90)
  page.locator('#new-thread').click();page.locator('#question').fill('B+ 树：插入 25 并显示分裂动画')
  # Ask visualization for the typed question rather than generic text.
  page.locator('#visual').click();page.wait_for_selector('.animation-player')
@@ -41,7 +41,7 @@ with sync_playwright() as p:
  bplus.get_by_role('spinbutton',name='插入键').wait_for();bplus.get_by_role('spinbutton',name='插入键').fill('25');bplus.get_by_role('spinbutton',name='插入键').press('Tab')
  for _ in range(4): bplus.get_by_role('button',name='下一步').click()
  assert '新建父节点' in bplus.locator('.animation-caption').inner_text()
- page.screenshot(path=screens+'/v0.5-bplus.jpg',quality=90)
+ page.screenshot(path=screens+'/v0.6-bplus.jpg',quality=90)
  # Import scanned PDF and verify outline and real local OCR.
  page.locator('#library-toggle').click();page.wait_for_selector('#file');page.locator('#file').set_input_files(scan);page.wait_for_function("!document.querySelector('#library').open");page.wait_for_function("document.querySelector('#book').textContent==='scan'")
  page.get_by_role('button',name='目录').click();page.wait_for_selector('.nav-row',state='visible');assert 'Scanned document' in page.locator('.nav-row').first.inner_text();page.locator('#nav-close').click()

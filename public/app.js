@@ -14,7 +14,7 @@ const showError=e=>{status(e.message||String(e));console.error(e)};
 const run=fn=>()=>Promise.resolve().then(fn).catch(showError);
 const drafts=new Map(), composers=new Map(), scrollByThread=new Map();
 let renderedKey='',composerKey='',scrollLatest=false,noteMode='chat',navMode='search',searchVersion=0,pageLabels=null,attachPage=false;
-const pageMemory=new Map();
+const pageMemory=new Map(),thumbMemory=new Map();
 const threadKey=()=>book?.id+':'+(currentId||'new');
 function rememberThread(){if(book){if(currentId&&tab==='current')localStorage.setItem('margin-thread-'+book.id,currentId);else localStorage.removeItem('margin-thread-'+book.id)}}
 function syncComposer(){const k=threadKey();if(k===composerKey)return;if(composerKey)composers.set(composerKey,$('question').value);composerKey=k;$('question').value=composers.get(k)||'';}
@@ -30,7 +30,7 @@ function updateMeta(){
   $('num').textContent=real.join('–')+' / '+(pdf?.numPages||0);
   $('progress-label').textContent=real.length?'第 '+real.join('–')+' 页':'书页';
   $('percent').textContent=pdf?Math.round(Math.max(...real)/pdf.numPages*100)+'%':'0%';
-  $('progress').max=Math.max(0,spreads.length-1);$('progress').value=index;
+  $('progress').max=Math.max(0,spreads.length-1);$('progress').value=index;$('progress').style.setProperty('--range-progress',(spreads.length>1?index/(spreads.length-1)*100:0)+'%');
   $('prev').disabled=loading||turning||index===0;$('next').disabled=loading||turning||index===spreads.length-1;
   $('cover').setAttribute('aria-pressed',cover);$('zoom-label').textContent=Math.round(zoom*100)+'%';
   const history=tab==='all'||tab==='review', sourcePages=selectionAnchors.length?selectionAnchors.map(a=>a.page):n&&tab==='current'?pages(n):[active];
@@ -109,7 +109,7 @@ function renderAnimation(a,n,final=false){
 }
 function renderFinalNote(n,el){
  const panel=document.createElement('section');panel.className='final-note-panel';
- const h=document.createElement('h2');h.textContent='最终笔记';const note=n.finalNote;
+ const h=document.createElement('h2');h.textContent='最终笔记';h.className='sr-only';const note=n.finalNote;
  const body=document.createElement('div');body.className='body';body.textContent=note?.text||'还没有最终笔记。可以从对话中选择一条回答保存，也可以自己写。';
  const actions=document.createElement('div');actions.className='note-actions';
  const edit=(initial=note?.text||'',source=null)=>{
@@ -221,13 +221,21 @@ async function openBook(item){
     await render();$('scroll').scrollTop=0;if($('library').open)$('library').close();status('');
   }finally{loading=false;updateMeta()}
 }
+async function makeCoverThumb(doc){
+ try{const p=await doc.getPage(1),unit=p.getViewport({scale:1}),v=p.getViewport({scale:180/unit.width});const can=document.createElement('canvas');can.width=Math.ceil(v.width);can.height=Math.ceil(v.height);await p.render({canvasContext:can.getContext('2d'),viewport:v}).promise;return can.toDataURL('image/jpeg',.82)}catch{return null}
+}
+function showCover(icon,thumb){if(typeof thumb!=='string'||!thumb.startsWith('data:image/jpeg;base64,'))return;const im=document.createElement('img');im.src=thumb;im.alt='书籍封面';icon.replaceChildren(im)}
+async function lazyCover(b,icon){
+ const existing=b.thumbnail||thumbMemory.get(b.id);if(existing){showCover(icon,existing);return}
+ try{let doc,owned=false;if(pdf&&book?.id===b.id){doc=pdf}else{doc=await pdfjs.getDocument({data:new Uint8Array(await b.pdf.arrayBuffer())}).promise;owned=true}const image=await makeCoverThumb(doc);if(owned)await doc.destroy();if(image){thumbMemory.set(b.id,image);if(icon.isConnected)showCover(icon,image)}}catch{}
+}
 async function importBook(file,example=false){
   const buf=await file.arrayBuffer(),id=await fingerprint(buf);
   let item=await getBook(id);if(item)return item;
   // Validate PDF before persisting it.
   const doc=await pdfjs.getDocument({data:new Uint8Array(buf.slice(0))}).promise;
-  const total=doc.numPages;await doc.destroy();
-  item={id,name:(file.name||'Untitled').replace(/\.pdf$/i,''),pdf:new Blob([buf],{type:'application/pdf'}),total,example,updated:Date.now()};
+  const total=doc.numPages,thumbnail=await makeCoverThumb(doc);await doc.destroy();
+  item={id,thumbnail,name:(file.name||'Untitled').replace(/\.pdf$/i,''),pdf:new Blob([buf],{type:'application/pdf'}),total,example,updated:Date.now()};
   await putBook(item);return item;
 }
 async function renderLibrary(){
@@ -236,8 +244,8 @@ async function renderLibrary(){
   for(const b of books){
     const row=document.createElement('div');row.className='book-row';const coverIcon=document.createElement('span');coverIcon.className='book-icon';
     const info=makeButton('',()=>openBook(b),'book-info'),title=document.createElement('strong'),meta=document.createElement('small');
-    title.textContent=b.name;meta.textContent='第 '+(b.page||1)+' / '+b.total+' 页 · '+reviewCount(await listAnnotations(b.id))+' 待回顾';info.append(title,meta);
-    row.append(coverIcon,info,makeButton('重命名',async()=>{const name=prompt('书名',b.name)?.trim();if(!name)return;const latest=await getBook(b.id);latest.name=name.slice(0,200);await putBook(latest);if(book?.id===b.id){book={...book,name:latest.name};$('book').textContent=book.name}await renderLibrary()}),makeButton('删除',async()=>{if(pending||loading||turning)return;if(!confirm('删除《'+b.name+'》及相关标注？请先备份。'))return;await removeBook(b.id);if(book?.id===b.id){book=null;pdf?.destroy();pdf=null;notes=[];currentId=null;spreads=[];for(const el of [$('left'),$('right')]){el.dataset.page='';el.querySelector('canvas').width=0;el.querySelector('.textLayer').replaceChildren();el.querySelector('.highlight-layer').replaceChildren()}$('book').textContent='选择一本书';localStorage.removeItem('margin-last-book');updateMeta();renderCards()}await renderLibrary()}));list.append(row);
+    title.textContent=b.name;meta.textContent='第 '+(b.page||1)+' / '+b.total+' 页  ·  '+reviewCount(await listAnnotations(b.id))+' 待回顾';const progress=document.createElement('span');progress.className='book-progress';const fill=document.createElement('i');fill.style.width=Math.min(100,Math.max(0,(b.page||1)/Math.max(1,b.total)*100))+'%';progress.append(fill);info.append(title,meta,progress);
+    row.append(coverIcon,info,makeButton('重命名',async()=>{const name=prompt('书名',b.name)?.trim();if(!name)return;const latest=await getBook(b.id);latest.name=name.slice(0,200);await putBook(latest);if(book?.id===b.id){book={...book,name:latest.name};$('book').textContent=book.name}await renderLibrary()}),makeButton('删除',async()=>{if(pending||loading||turning)return;if(!confirm('删除《'+b.name+'》及相关标注？请先备份。'))return;await removeBook(b.id);if(book?.id===b.id){book=null;pdf?.destroy();pdf=null;notes=[];currentId=null;spreads=[];for(const el of [$('left'),$('right')]){el.dataset.page='';el.querySelector('canvas').width=0;el.querySelector('.textLayer').replaceChildren();el.querySelector('.highlight-layer').replaceChildren()}$('book').textContent='选择一本书';localStorage.removeItem('margin-last-book');updateMeta();renderCards()}await renderLibrary()}));list.append(row);lazyCover(b,coverIcon);
   }
 }
 function download(name,data,type){const url=URL.createObjectURL(new Blob([data],{type})),link=document.createElement('a');link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
@@ -379,7 +387,7 @@ $('file').onchange=run(async()=>{let item;for(const f of $('file').files)item=aw
 $('export-backup').onclick=run(exportBackup);$('backup').onchange=run(async()=>{const f=$('backup').files[0];if(f)await restoreBackup(f);$('backup').value=''});
 async function togglePanel(forceClose=false){const hidden=forceClose?true:!$('main').classList.contains('panel-closed');$('main').classList.toggle('panel-closed',hidden);$('panel-toggle').setAttribute('aria-pressed',!hidden);if(pdf&&!turning)await render()}
 $('panel-toggle').onclick=run(()=>togglePanel());$('close-panel').onclick=run(()=>togglePanel(true));
-let panelWidth=Math.max(300,Math.min(680,Number(localStorage.getItem('margin-panel-width'))||380));
+let panelWidth=Math.max(300,Math.min(680,Number(localStorage.getItem('margin-panel-width'))||390));
 function setPanelWidth(w){panelWidth=Math.round(Math.max(300,Math.min(680,innerWidth*.65,w)));document.documentElement.style.setProperty('--panel-width',panelWidth+'px');localStorage.setItem('margin-panel-width',String(panelWidth))}
 setPanelWidth(panelWidth);
 $('resize-panel').onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();const start=e.clientX,width=panelWidth,handle=e.currentTarget;handle.setPointerCapture(e.pointerId);document.body.classList.add('resizing-panel');
