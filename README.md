@@ -91,3 +91,10 @@ Verification: seven Node tests passed, including facing-page mapping for both co
 按 [Margin 设计规范及调研来源](docs/DESIGN_SYSTEM.md) 重做阅读工具、书页工作台、右侧会话、最终笔记与图解播放控件和资料库。三组克制的 CSS 玻璃工具条、单一系统蓝操作色、线性图标、原书字体完整保留、实体聊天背景，真实本地封面及进度，夜间与弱动效支持。没有引入第三方依赖，不是原生 Liquid Glass API。v0.5 功能保留；ISBN 仍未实现，实时 Codex 仍未验证。
 
 20 项 Node 测试与 reader_flow、v5_features、ui_quality 三个真实 Chromium 脚本通过。UI 检查的 1440、1280、820、390 宽度无工具重叠或横向溢出。实际截图见 [新版最终笔记](docs/v0.6-animated-note.jpg)、[纯阅读](docs/v0.6-focus.jpg)、[书架](docs/v0.6-library.jpg)、[夜间](docs/v0.6-night.jpg)。运行后建议在 MacBook 真机确认。
+
+
+## v0.7 — 原位交互 widgets 与去卡片化
+
+将解释区从模板式方框改为连续笔记内容：贴近原文的轻量引用、文字标签、图标播放控件、无边框图表、滑块参数与精确数值输入。不是为每种内容套相同的状态图：线程池使用真实模拟积压图（可点击柱体跳秒、浅色代表未来模拟结果）、B+ 树使用有序键/父子分支、TCP 使用消息时序图、缓存使用双值一致性视图。阅读进度下方的点对应实际高亮所在跨页，点击打开关联笔记。四种 widget 保存时仍沿用现有模型数据和参数/步数，不改变存储 schema。任意模型生成的未知概念仍使用有界通用 SVG 图解，而不是任意执行 HTML；内置模板与 DEMO 不等于 AI 已实时生成。ISBN 功能继续延期。
+
+运行截图：[线程池](docs/v0.7-queue-note.jpg) · [B+ 树](docs/v0.7-bplus-tree.jpg) · [TCP](docs/v0.7-tcp-handshake.jpg) · [缓存一致性](docs/v0.7-cache-consistency.jpg)。验证入口为 npm test、reader_flow.py、v5_features.py、ui_quality.py、widgets.py。尚未实测原生 Mac/Safari 或真实 Codex。

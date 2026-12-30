@@ -31,6 +31,11 @@ function updateMeta(){
   $('progress-label').textContent=real.length?'第 '+real.join('–')+' 页':'书页';
   $('percent').textContent=pdf?Math.round(Math.max(...real)/pdf.numPages*100)+'%':'0%';
   $('progress').max=Math.max(0,spreads.length-1);$('progress').value=index;$('progress').style.setProperty('--range-progress',(spreads.length>1?index/(spreads.length-1)*100:0)+'%');
+  const stops=$('annotation-stops');stops.replaceChildren();
+  // A miniature map of this book's existing anchored annotations.
+  const bySpread=new Map();
+  for(const note of notes){if(!note.anchors.some(a=>a.boxes?.length))continue;const target=spreadIndex(spreads,pages(note)[0]);if(!bySpread.has(target))bySpread.set(target,[]);bySpread.get(target).push(note)}
+  for(const [target,items] of bySpread){const note=items.find(n=>n.id===currentId)||items[0],button=makeButton('',async()=>{if(target!==index)await go(target,false);await selectNote(note,false)},'annotation-stop');button.style.left=(spreads.length>1?target/(spreads.length-1)*100:0)+'%';button.title='第 '+pages(note).join('–')+' 页 · '+items.length+' 条高亮';button.setAttribute('aria-label',button.title);button.classList.toggle('selected',items.some(n=>n.id===currentId));stops.append(button)}
   $('prev').disabled=loading||turning||index===0;$('next').disabled=loading||turning||index===spreads.length-1;
   $('cover').setAttribute('aria-pressed',cover);$('zoom-label').textContent=Math.round(zoom*100)+'%';
   const history=tab==='all'||tab==='review', sourcePages=selectionAnchors.length?selectionAnchors.map(a=>a.page):n&&tab==='current'?pages(n):[active];
@@ -387,7 +392,7 @@ $('file').onchange=run(async()=>{let item;for(const f of $('file').files)item=aw
 $('export-backup').onclick=run(exportBackup);$('backup').onchange=run(async()=>{const f=$('backup').files[0];if(f)await restoreBackup(f);$('backup').value=''});
 async function togglePanel(forceClose=false){const hidden=forceClose?true:!$('main').classList.contains('panel-closed');$('main').classList.toggle('panel-closed',hidden);$('panel-toggle').setAttribute('aria-pressed',!hidden);if(pdf&&!turning)await render()}
 $('panel-toggle').onclick=run(()=>togglePanel());$('close-panel').onclick=run(()=>togglePanel(true));
-let panelWidth=Math.max(300,Math.min(680,Number(localStorage.getItem('margin-panel-width'))||390));
+let panelWidth=Math.max(300,Math.min(680,Number(localStorage.getItem('margin-panel-width'))||420));
 function setPanelWidth(w){panelWidth=Math.round(Math.max(300,Math.min(680,innerWidth*.65,w)));document.documentElement.style.setProperty('--panel-width',panelWidth+'px');localStorage.setItem('margin-panel-width',String(panelWidth))}
 setPanelWidth(panelWidth);
 $('resize-panel').onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();const start=e.clientX,width=panelWidth,handle=e.currentTarget;handle.setPointerCapture(e.pointerId);document.body.classList.add('resizing-panel');
