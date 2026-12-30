@@ -17,7 +17,7 @@ with sync_playwright() as p:
  page.goto(base);page.wait_for_function("document.querySelector('#num').textContent.includes('2–3')")
  page.wait_for_selector('#left .textLayer span')
  page.wait_for_selector('.history-new')
- page.screenshot(path=screens+'/v0.4-home.jpg',quality=92)
+ page.screenshot(path=screens+'/v0.5-regression-home.jpg',quality=92)
  def select_span(side):
   loc=page.locator('#'+side+' .textLayer span').filter(has_text='thread').first
   if not loc.count(): loc=page.locator('#'+side+' .textLayer span').first
@@ -28,15 +28,15 @@ with sync_playwright() as p:
   b=page.locator('#'+side+' .highlight').first.bounding_box();assert b
   page.mouse.click(b['x']+b['width']/2,b['y']+b['height']/2)
  select_span('left')
- page.locator('#visual-selection').click();page.wait_for_selector('.card iframe')
- frame=page.frame_locator('.card iframe');frame.locator('#b').fill('12');assert frame.locator('#out').inner_text()=='0'
+ page.locator('#visual-selection').click();page.wait_for_selector('.card .animation-player')
+ player=page.locator('.card .animation-player');player.get_by_role('spinbutton',name='线程数').fill('12');player.get_by_role('spinbutton',name='线程数').press('Tab');player.get_by_role('button',name='下一步').click();assert '积压 0' in player.locator('.animation-metrics').inner_text()
  page.locator('.card button',has_text='编辑').click();edited='8 个线程每秒处理 80 个任务；每秒到达 100 个请求时，队列积压 20 个。'
  page.locator('.edit').fill(edited);page.locator('.card button',has_text='保存').click();page.wait_for_function("document.querySelector('.card .body')?.textContent.includes('队列积压')")
  title=page.locator('#thread-title').inner_text()
  assert page.locator('#left .highlight').count()>0
  page.locator('#thread-menu summary').click();page.get_by_role('button',name='稍后回顾').click()
  page.wait_for_function("document.querySelector('#review-count').textContent==='1'")
- page.screenshot(path=screens+'/v0.4-thread.jpg',quality=92)
+ page.screenshot(path=screens+'/v0.5-regression-thread.jpg',quality=92)
  # Independent reading position: turning pages never changes the open conversation.
  page.locator('#next').click();page.wait_for_function("document.querySelector('#num').textContent.includes('4–5')")
  assert page.locator('#thread-title').inner_text()==title
@@ -61,7 +61,7 @@ with sync_playwright() as p:
  page.locator('#followup-tab').click();page.wait_for_function("document.querySelectorAll('.annotation-row').length===3")
  page.locator('#history-search').fill('独立对话测试');page.wait_for_function("document.querySelectorAll('.annotation-row').length===1")
  page.locator('#history-search').clear();page.wait_for_function("document.querySelectorAll('.annotation-row').length===3")
- page.screenshot(path=screens+'/v0.4-history.jpg',quality=92)
+ page.screenshot(path=screens+'/v0.5-regression-history.jpg',quality=92)
  page.locator('#review-toggle').click();page.wait_for_function("document.querySelectorAll('.annotation-row').length===1")
  page.locator('.annotation-row').click();page.wait_for_selector('.card');assert page.locator('.card').count()==2
  # Pane resizing and close/reopen.
@@ -82,7 +82,7 @@ with sync_playwright() as p:
  page.locator('#library-toggle').click();page.wait_for_function("document.querySelectorAll('.book-row').length===2")
  page.locator('.book-info',has_text='The Mechanics of a Request').click();page.wait_for_selector('#left .highlight')
  click_highlight('left');page.wait_for_function("document.querySelectorAll('.card').length===2")
- page.set_viewport_size({'width':1280,'height':800});page.wait_for_timeout(500);page.screenshot(path=screens+'/v0.4-1280.jpg',quality=92)
+ page.set_viewport_size({'width':1280,'height':800});page.wait_for_timeout(500);page.screenshot(path=screens+'/v0.5-regression-1280.jpg',quality=92)
  page.set_viewport_size({'width':390,'height':844});page.wait_for_timeout(500);assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
  page.set_viewport_size({'width':1440,'height':900});page.locator('#library-toggle').click();page.wait_for_selector('#export-backup',state='visible')
  with page.expect_download() as result:page.locator('#export-backup').click()

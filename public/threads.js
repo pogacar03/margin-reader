@@ -10,7 +10,7 @@ export function threadTitle(note){
 export function filterThreads(notes,query='',review=false){
   const q=query.trim().toLowerCase();
   return notes.filter(n=>(!review||n.state==='review'||n.state==='unread')&&(!q||
-    [threadTitle(n),n.excerpt,...(n.answers||[]).flatMap(a=>[a.q,a.edited??a.original])]
+    [threadTitle(n),n.excerpt,n.finalNote?.text,...(n.answers||[]).flatMap(a=>[a.q,a.edited??a.original])]
       .some(t=>String(t||'').toLowerCase().includes(q))))
     .sort((a,b)=>(b.updated||b.created||0)-(a.updated||a.created||0));
 }
