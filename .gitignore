@@ -1,0 +1,9 @@
+node_modules/
+.DS_Store
+# Keep ebook and application data private, outside version control.
+.local-data/
+user-library/
+*.sqlite*
+*.db
+.env*
+*.log

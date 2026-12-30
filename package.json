@@ -1,0 +1,17 @@
+{
+  "name": "technical-reader-mvp",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "demo": "node server.mjs --demo",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "pdfjs-dist": "5.7.284"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

@@ -1,2 +1,48 @@
-# margin-reader
-Local-first technical ebook reader with anchored AI explanations, notes, and review.
+# Margin · 双页技术阅读器 v0.2
+
+**Goal:** keep the original technical book on the left, and page-scoped answers and interactive explanations on the right. Not a finished native app or a general note-taking platform.
+
+## Run on macOS / Linux / Windows
+
+Prerequisites: Node.js 22+ (recent stable version), npm; for real answers, install the official Codex CLI and sign in using `codex login` if necessary. Verify `codex --version` in the same terminal. Only a local user may authorize their own account. The CLI uses the user's available Codex subscription/limits; model inference is not offline. No API key is stored by this project.
+
+```sh
+npm ci --ignore-scripts
+npm run demo
+```
+
+Open http://127.0.0.1:4177 in a browser. Demo mode explicitly uses a fixed sample explanation and a working thread-pool simulation, **not a live AI response**. Open a local PDF, select text or ask about the current page. Change pages to see separate cards. The sample is an original six-page technical booklet, including a diagram that crosses PDF pages 2 and 3.
+
+Stop the demo (`Ctrl+C`), then for actual AI:
+
+```sh
+npm start
+```
+
+Open the same URL. Click a line or select a passage and choose 解释 or 图解 in the floating control; follow-up questions have a separate input and tab. AI receives only the highlighted text or extracted current page, plus up to 8 retained question/answer pairs from that page. Each request is a new ephemeral Codex CLI invocation; removing a card removes it from subsequent request context. No entire PDF upload, account collection, or external service beyond the Codex request. PDF.js renders locally. The browser stores page position and cards locally, keyed by SHA-256 of the PDF; the PDF itself is not persisted, reopen it to resume. Clear browser site data to remove all local records.
+
+## Important constraints
+- First prototype, not an audited product. The localhost server binds only to 127.0.0.1, checks Host/Origin and a random per-run request token; do not expose it to the network. No application login required.
+- Codex CLI is started using argument arrays, read-only sandbox, no interactive approvals, temporary working directory, ephemeral session, and ignored user config (authentication still uses your own Codex installation). Never supply sensitive documents. The instruction not to use tools is not a guarantee of full filesystem isolation; production should use an explicit tool-disabled API or dedicated sandbox. This does not read existing Codex sessions. Live Codex responses must still be verified locally; mock/demo tests do not prove subscription compatibility.
+- AI output is untrusted. Explanations are displayed as text, interactive HTML in an opaque-origin iframe with scripts allowed, no parent access, no external subresources via CSP, no forms/popups. This is defense-in-depth, **not** a guarantee against all network/navigation routes or resource exhaustion. Use only non-sensitive text; production should allow-list structured simulations or enforce isolation in a dedicated renderer. Do not embed credentials.
+- PDF selection depends on embedded text; scanned pages need future OCR. Current demo supports PDF only, not EPUB, translation, sync, annotations or native desktop packaging.
+- Dependencies: PDF.js (Apache 2.0); original app prototype, no borrowed competing app code. Pin dependencies using lockfile. Review licenses before public release.
+
+## Structure and tests
+- `server.mjs` local HTTP bridge + Codex JSONL/output schema parsing
+- `public/app.js` PDF rendering, text selection, per-page cards and display isolation
+- `test/server.test.mjs` `npm test`: validation, event parser, sample/asset API, mock end-to-end request and cross-origin rejection.
+
+Next milestone: test on your MacBook against your logged-in Codex, using a personal non-sensitive PDF. Then see whether an existing reader (NeoRead, Quiet, or Zotero Codex) can host the narrowly scoped experience instead of duplicating a full reader. Prioritize independent interaction cards and reliable visualizations over adding generic AI chat features.
+
+## Version 0.2 — reading-first visual design
+
+- Facing pages: cover is on the right; then 2–3, 4–5, etc. The layout toolbar's book icon toggles alternate pairing (1–2, 3–4) for PDFs that begin with a left page. Blank facing pages are intentional. PDF page numbers rather than inferred printed page labels are used. Mixed-size landscape spreads should be improved in a future version; the current implementation does not crop original pages.
+- Spine-based 3D page-turn transition, real page canvases on each side, old page kept in view during the turn; reduced-motion preference disables the transition. Arrow keys and progress control navigate. Zoom and reading position retained. CSS is Apple-inspired translucent material, not Apple's native Liquid Glass API.
+- Clicking a PDF line or dragging across text opens Explain / Visualize; the correct physical source page is shown. The currently highlighted excerpt is the model context. Plain click on diagrams without embedded text selects the page; direct image-region questions/OCR are not implemented yet.
+- Separate explanation display and follow-up tab; multiple explanations can be revisited individually instead of flooding the reading surface. Questions are stored per physical page. Original source appears in each response.
+- The example's animated request pipeline and controls are local deterministic demo content, not a live Codex response. The installed Codex CLI bridge is implemented; no live account verification was performed in the cloud.
+
+Design references: [Apple Books](https://support.apple.com/zh-cn/guide/books/abd656cd9034/mac), [Apple Liquid Glass design overview](https://www.apple.com/newsroom/2025/06/apple-introduces-a-delightful-and-elegant-new-software-design/), [Readest PDF reader](https://readest.com/pdf-reader). No artwork or fonts from those applications are bundled.
+
+Verification: seven Node tests passed, including facing-page mapping for both cover conventions. Real Chromium smoke tests confirmed default spread 2–3, complete cross-page figure, actual single-click selection on left/right with correct page and excerpt sent to the local API, visual/answer controls, simulation 8 workers → 12 workers (backlog 20 → 0), independent follow-up tab, animated next/previous transitions, return to previous explanation, cover-only alignment, alternate pairing. Screenshots are actual demo-mode browser captures. This version does not claim real Mac-native glass, live Codex authentication or a production-grade PDF editor.
