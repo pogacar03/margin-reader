@@ -46,3 +46,17 @@ Next milestone: test on your MacBook against your logged-in Codex, using a perso
 Design references: [Apple Books](https://support.apple.com/zh-cn/guide/books/abd656cd9034/mac), [Apple Liquid Glass design overview](https://www.apple.com/newsroom/2025/06/apple-introduces-a-delightful-and-elegant-new-software-design/), [Readest PDF reader](https://readest.com/pdf-reader). No artwork or fonts from those applications are bundled.
 
 Verification: seven Node tests passed, including facing-page mapping for both cover conventions. Real Chromium smoke tests confirmed default spread 2–3, complete cross-page figure, actual single-click selection on left/right with correct page and excerpt sent to the local API, visual/answer controls, simulation 8 workers → 12 workers (backlog 20 → 0), independent follow-up tab, animated next/previous transitions, return to previous explanation, cover-only alignment, alternate pairing. Screenshots are actual demo-mode browser captures. This version does not claim real Mac-native glass, live Codex authentication or a production-grade PDF editor.
+
+## v0.3 — 本地书架与页边笔记
+
+在 v0.2 双页阅读器上重做了界面与数据闭环。顶部「书架」导入 PDF，一次导入后通过 IndexedDB 持久化文档、进度与标注；SHA-256 去重。每本书独立恢复页码。点击右上角可隐藏笔记侧栏。
+
+鼠标圈选原文（或在已有选区右键），选择「高亮」「高亮并解释」「高亮并图解」。单击原文高亮可重新打开关联笔记；同一页的多个高亮独立。AI 原稿自动保留，编辑版本单独保存。可自行写笔记、标记稍后回顾或已理解，并导出 Markdown。书架可导出/恢复 JSON 备份（恢复时已有同 ID 笔记优先）。请固定本地访问端口；浏览器清理站点数据前进行备份。
+
+运行模式：
+- `npm ci --ignore-scripts`；`npm run demo`，打开 http://127.0.0.1:4177 。内置确定性线程池模拟器，不表示真实 AI 响应。
+- `npm start` 使用本机 Codex CLI，实际登录和模型可用性需在使用者电脑验证。实时图解采用受限结构化节点和详情，不执行模型生成的 HTML/JS。真正的任意概念动态模拟器、联网搜索、OCR、跨设备同步暂未实现。
+
+测试：`npm test`。可选 Chromium 端到端测试：在个人测试环境安装 Python Playwright、ReportLab，并安装 Playwright Chromium 或设置 `CHROMIUM` 指向可执行文件；启动 `PORT=4179 npm run demo` 后，在项目根目录执行 `python test/browser/reader_flow.py`。测试会使用原创 PDF 及新生成的第二本测试 PDF，不读个人资料。
+
+截图：[阅读器](docs/v0.3-reader.jpg) · [书架](docs/v0.3-bookshelf.jpg)（均为实际浏览器 DEMO，非设计渲染）。

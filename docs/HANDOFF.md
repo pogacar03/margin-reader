@@ -49,3 +49,13 @@
 
 ## 六、竞争参考（功能尚需重新核实）
 [NeoRead](https://github.com/cynicalight/NeoRead)、[ReadingIsFun](https://github.com/baturyilmaz/readingisfun)、[Marginalia](https://github.com/eddmann/Marginalia)、[Zotero Codex](https://github.com/RTLiang/zotero-codex) 已覆盖基本 AI 阅读器/侧栏，不能宣称完全原创。对用户核心痛点的解决程度和真实体验是优先标准；先做工作流验证，再做市场差异化研究。
+
+## 七、v0.3 实现进展（2026-12-31）
+
+新增 IndexedDB 本地书库（PDF 二进制、SHA-256、各书阅读位置、按书索引的注释）；原型旧页面笔记迁移（无精确标注矩形，不虚构位置）、永久高亮矩形、单独绑定原稿和编辑版本、失败重试、待回顾/已理解标记、Markdown 和本地 JSON 备份、可收起的窄侧栏。视觉改为暖灰白纸、细线和低饱和墨绿工作色，取消渐变背景、圆角重面板和大标题；双页和翻页动效保留。实时模型输出改为受限结构化图解节点，固定自带的 DEMO 模拟器仍可调参数，不执行模型生成的 HTML/JavaScript。
+
+从 [Codync](https://github.com/leepokai/Codync) 借鉴的工程实践：统一 UI 设计变量，分离书库/坐标锚点模块与阅读控制，变更须以入口测试与真实截图验证。没有安装或复制其外部脚本和复杂多平台架构。
+
+已验证：Node 单测、真实 Chromium 原文圈选 → 高亮和内置图解 → 笔记编辑保存 → 翻页/刷新/缩放恢复 → 第二书独立进度、同 PDF 去重、窄窗适配、全新浏览器上下文备份恢复和确认删除。详见 README 和 test/browser。真实 Codex 登录与实际模型回复尚未验证；任意概念动态模拟器、真实联网搜索、OCR、原生 Mac 打包、完整跨页多行手工圈选与浏览器持久存储被系统清理的风险仍需处理。备份不包含执行 HTML。尚未上线发布。
+
+下一步按用户真实使用优化：将自带模拟器扩展成安全参数化图解协议（允许列表渲染器）；继续验证跨页多行标注、故障重试与多书快速切换；再实际接入用户本机已登录 Codex。避免把 DEMO 验收等同于真实 AI 成功。
