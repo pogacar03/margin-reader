@@ -60,3 +60,14 @@ Verification: seven Node tests passed, including facing-page mapping for both co
 测试：`npm test`。可选 Chromium 端到端测试：在个人测试环境安装 Python Playwright、ReportLab，并安装 Playwright Chromium 或设置 `CHROMIUM` 指向可执行文件；启动 `PORT=4179 npm run demo` 后，在项目根目录执行 `python test/browser/reader_flow.py`。测试会使用原创 PDF 及新生成的第二本测试 PDF，不读个人资料。
 
 截图：[阅读器](docs/v0.3-reader.jpg) · [书架](docs/v0.3-bookshelf.jpg)（均为实际浏览器 DEMO，非设计渲染）。
+
+## v0.4 — Codex 风格的侧边对话
+
+用户要求右侧不再像笔记表单，而像独立的 ChatGPT/Codex 会话工作区。现在：
+- 左上历史按钮打开本书全部会话，可搜索标题、原文和已保存笔记，按当前跨页/其他页区分，并筛选待回顾。
+- 右上新建按钮开启独立会话。每个高亮直接关联一个完整的多轮会话；同页不同高亮/独立提问相互隔离。
+- 点击原文高亮，直接进入当时的对话，恢复旧问答、图解、人工编辑与回顾状态。当前会话不因翻页而关闭；引用条可展开，并用定位箭头跳回来源。
+- 连续聊天消息和固定底部输入框；重命名、回顾、导出、删除等收进会话操作菜单。可收起侧栏，也可拖动分隔线调整宽度。
+- 复用 v0.3 的本地存储结构，无额外账号或在线服务。真实模型调用仍待实机验证。
+
+真实 Chromium 截图：[对话](docs/v0.4-thread.jpg) · [历史](docs/v0.4-history.jpg) · [初始页面](docs/v0.4-home.jpg) · [1280 宽度](docs/v0.4-1280.jpg)。设计参考 [Codex App 官方介绍](https://openai.com/index/introducing-the-codex-app/)，借鉴会话导航与独立工作区，不复制原始产品资源。12 项 Node 测试及更新后的 Chromium 端到端脚本通过，包括多轮会话、原文高亮点击、双页翻阅时保持当前会话、来源定位入口、独立会话搜索、缩放、刷新和本地备份恢复。
