@@ -1,6 +1,7 @@
 import * as pdfjs from '/pdfjs/build/pdf.mjs';
 import {makeSpreads,spreadIndex} from './spreads.js';
 import {DESKTOP_MIN,floatBounds,nearDock,readLayout} from './dock-layout.js';
+import {mountOptics} from './glass.js';
 import {listBooks,getBook,putBook,listAnnotations,putAnnotation,removeAnnotation,removeBook,fingerprint,getPageCache,putPageCache,listPageCaches} from './storage.js';
 import {normalizeRects,containsPoint,reviewCount} from './anchors.js';
 import {threadTitle,filterThreads} from './threads.js';
@@ -441,7 +442,7 @@ async function endDrag(e,cancelled=false){
  applyLayout();persistLayout();animateInspector(before);await relayout(beforeSpread);
 }
 header.addEventListener('pointerup',e=>endDrag(e).catch(showError));header.addEventListener('pointercancel',e=>endDrag(e,true).catch(showError));
-applyLayout();
+applyLayout();mountOptics();
 $('resize-panel').onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();const start=e.clientX,width=panelWidth,handle=e.currentTarget;handle.setPointerCapture(e.pointerId);document.body.classList.add('resizing-panel');
   handle.onpointermove=m=>setPanelWidth(width+start-m.clientX);
   const end=()=>{handle.onpointermove=null;handle.onpointerup=null;handle.onpointercancel=null;document.body.classList.remove('resizing-panel');if(pdf&&!turning)render({keepSidebar:true}).catch(showError)};

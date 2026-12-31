@@ -7,3 +7,10 @@ user-library/
 *.db
 .env*
 *.log
+# Prevent accidental publishing of local books or backup exports.
+*.pdf
+!public/sample.pdf
+margin-backup*.json
+margin-notes*.md
+backups/
+exports/

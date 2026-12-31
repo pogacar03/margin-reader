@@ -90,3 +90,8 @@
 ## v0.8 — MorphGlass 参考
 
 用户于 12 月 31 日中午提供 https://x.com/iamdavidoti/status/2138235111103770871，已实际查看帖子及视频逐帧。其演示的主要价值为形态随拖动、邻近吸附、窗口组合变化。Margin 实现内部独立浮动/贴合笔记窗，保留现有全部双页及交互小组件，默认保持书页+右侧笔记；不操作系统其他窗口。见 DESIGN_SYSTEM。代码与几何测试位于 public/dock-layout.js、public/app.js 和 test/browser/dock_flow.py。无新依赖；真实 Codex 和 Mac 系统材质仍未验证。
+
+
+## v0.9 — optical glass and magnetic inspector
+
+重做玻璃材质并保留 v0.8 磁吸自由窗。新增 public/glass.js 与其几何单测，采用程序生成位移纹理、边缘光及降级 CSS，阅读内容保持独立清晰表面。用户同时授权将仓库改为公开、非商业源码许可；采用 PolyForm Noncommercial 1.0.0，商业许可须另行协商，可以选择营收分成，不预设比例。第三方依赖保持原许可证。未实现 ISBN，实时 Codex 与 Mac/Safari 原生渲染仍待实机验证。

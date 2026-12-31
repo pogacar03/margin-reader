@@ -464,3 +464,108 @@ main{position:relative}
 @media(prefers-reduced-transparency:reduce){.panel-floating .workspace-header{background:var(--panel);backdrop-filter:none}}
 
 @media(min-width:980px){.workspace .composer{border-radius:0 0 17px 17px}.panel-floating .workspace .composer{border-radius:0 0 20px 20px}}
+
+/* v0.9 — optical glass rather than flat blur. The reading desk is an original,
+   restrained pearl/amber environment that supplies real colour to the translucent rims. */
+:root{
+ --desk-base:#e4e3df;--desk-warm:#e5b990;--desk-cool:#a9bfcc;--desk-bright:#f9f4e8;
+ --shell-color:rgba(255,255,255,.12);--shell-border:rgba(255,255,255,.77);
+ --shell-specular:rgba(255,255,255,.96);--shell-shadow:rgba(49,40,31,.25);
+ --glass-radius:25px;--glass-rim:9px;
+ --glass-tint:rgba(255,255,255,.30);
+ --paper-shadow:rgba(56,48,38,.19);
+ --panel:#fcfcf9;
+}
+.window{
+ background:
+ radial-gradient(ellipse at 92% 95%,#d59f77b8 0%,transparent 44%),
+ radial-gradient(ellipse at 81% -5%,#a0bbd3bb 0%,transparent 47%),
+ radial-gradient(ellipse at 0% 10%,#f9f2de 0%,transparent 44%),
+ linear-gradient(138deg,#f5e9d6,#e3e2db 46%,#c9d5dc 73%,#e8c8ae);
+}
+.topbar,.reader{background:transparent}
+.topbar{color:var(--ink);height:52px}
+.brand button{background:#ffffff38;border-radius:11px}
+.header-end button[aria-pressed=true]{background:#ffffff42}
+.book-stage{padding-top:11px}
+.spread{box-shadow:0 0 0 1px #514c4020,0 3px 9px #564c3d17,0 20px 45px var(--paper-shadow)}
+/* Controls have a specular perimeter, a clearer body and shadows off the material. */
+.glass-control,.selection-tools{
+ position:relative;background:var(--glass-tint);border:1px solid var(--shell-border);border-radius:22px;
+ -webkit-backdrop-filter:blur(8px) saturate(1.38);backdrop-filter:blur(8px) saturate(1.38);
+ box-shadow:inset 0 1px 1px var(--shell-specular),inset 0 -2px 3px #6e655720,0 1px 2px #4e453020,0 4px 12px #685c4824;
+}
+.selection-tools{position:fixed;z-index:30;border-radius:16px}
+.glass-control::before,.selection-tools::before{content:'';position:absolute;inset:1px;border-radius:inherit;pointer-events:none;box-shadow:inset 1px 1px 1px #fff9,inset -1px -1px 2px #fff5}
+.glass-control.optics-ready,.selection-tools.optics-ready{backdrop-filter:var(--optic-filter) blur(1.5px) saturate(1.4)}
+.group button:hover,.selection-tools button:hover{background:#ffffff70;box-shadow:inset 0 1px 0 #fff9}
+.group button[aria-pressed=true]{background:#ffffff85;box-shadow:0 1px 3px #5144351a}
+.optic-defs{position:absolute;inset:0;pointer-events:none}
+.glass-content{min-height:0;min-width:0;flex:1;display:flex;flex-direction:column;position:relative}
+.glass-shell{display:none}
+@media(min-width:980px){
+ .workspace,main.panel-floating .workspace{
+   margin:6px 12px 11px 0;padding:var(--glass-rim);border:0;border-radius:var(--glass-radius);
+   background:transparent;box-shadow:0 2px 6px #57442c20,0 11px 30px var(--shell-shadow),0 0 0 1px #715d4930;
+ }
+ main.panel-floating .workspace{margin:0;box-shadow:0 4px 12px #463c2d34,0 24px 55px var(--shell-shadow),0 0 0 1px #56483b40}
+ .glass-shell{
+  display:block;position:absolute;inset:0;border-radius:inherit;z-index:0;pointer-events:none;
+  background:var(--shell-color);
+  -webkit-backdrop-filter:blur(4px) saturate(1.55);backdrop-filter:blur(4px) saturate(1.55);
+  box-shadow:inset 0 1px 2px var(--shell-specular),inset 0 -1px 1px #fff9,inset 3px 0 4px #fff4,inset -3px 0 5px #8d725a22;
+ }
+ .glass-shell.optics-ready{backdrop-filter:var(--optic-filter) saturate(1.5)}
+ .glass-shell::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:var(--glass-rim);pointer-events:none;
+  background:linear-gradient(150deg,#ffffffe8 0%,#fff6d571 15%,#f5c58930 33%,#ffffff12 42%,#f8ffff73 58%,#c7e3fa57 72%,#fff3d99b 88%,#a7815b51 100%);
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;
+ }
+ .glass-shell::after{content:'';position:absolute;inset:1px;border:1px solid #ffffffb0;border-radius:calc(var(--glass-radius) - 1px);box-shadow:inset 0 1px 2px #fff7,inset 0 -1px 2px #675c4940;pointer-events:none}
+ .glass-content{
+   z-index:1;border-radius:calc(var(--glass-radius) - var(--glass-rim));
+   background:var(--panel);box-shadow:0 0 0 1px #7764503d,0 1px 2px #4a392527;
+ }
+ .workspace-header,.panel-floating .workspace-header{background:linear-gradient(180deg,#ffffffbb,transparent);backdrop-filter:none;border-radius:inherit}
+ .workspace .composer,.panel-floating .workspace .composer{border-radius:0 0 calc(var(--glass-radius) - var(--glass-rim)) calc(var(--glass-radius) - var(--glass-rim))}
+ #resize-panel{left:0;width:7px;z-index:20}
+ main.dock-preview #dock-target{
+  background:#f5dec83f;border:1px solid #fff8e2cc;
+  box-shadow:inset 0 0 0 6px #ffffff30,inset 0 1px 2px #fff,0 4px 24px #b88a6360;
+  backdrop-filter:blur(3px) saturate(1.4);border-radius:var(--glass-radius)
+ }
+ main.dock-preview .workspace::after{width:15px;right:-13px;height:82px;background:linear-gradient(90deg,#f7e8cae6,#ffffff70,transparent);opacity:.95;box-shadow:0 0 12px #fff4;border-radius:45% 10% 10% 45%}
+}
+.night{
+ --desk-base:#24232b;--desk-bright:#313a4b;--desk-warm:#8a6350;--desk-cool:#63799a;
+ --shell-color:#b4c5e51d;--shell-border:#e8eefe70;--shell-specular:#ffffffa0;--shell-shadow:#0007;--glass-tint:#a2b4d12e;--paper-shadow:#0006;
+ --panel:#25272c;
+}
+.night .window{background:radial-gradient(ellipse at 89% 87%,#82604d8c,transparent 46%),radial-gradient(ellipse at 95% 5%,#4a628a99,transparent 49%),linear-gradient(150deg,#3c4b62,#23272e 48%,#564137)}
+.night .brand button,.night .header-end button[aria-pressed=true]{background:#ffffff13}
+.night .glass-control::before,.night .selection-tools::before{box-shadow:inset 1px 1px 1px #fff3,inset -1px -1px 2px #fff2}
+.night .group button:hover,.night .group button[aria-pressed=true]{background:#69798a66}
+.night .workspace-header,.night .panel-floating .workspace-header{background:linear-gradient(180deg,#41464c62,transparent)}
+.night .glass-shell::before{background:linear-gradient(145deg,#e1efffc2,#b6c9ed40 25%,#32354420 44%,#8499bc77 67%,#dfa76e9e 86%,#e8ddc5a0)}
+.night .glass-shell::after{border-color:#d5e7ff58}
+.night .glass-content{box-shadow:0 0 0 1px #0005,0 1px 4px #0007}
+@media(max-width:740px){.topbar{height:45px}.glass-control{border-radius:16px}.book-stage{padding-top:4px}}
+@media(prefers-reduced-transparency:reduce){
+ .window,.night .window{background:var(--canvas)}
+ .glass-control,.selection-tools,.glass-control.optics-ready,.selection-tools.optics-ready{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--surface)}
+ .glass-shell,.glass-shell.optics-ready{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--surface)}
+ .glass-shell::before,.glass-shell::after{display:none}
+}
+
+@media(min-width:980px){
+ .workspace .explanations{padding-inline:20px;padding-top:16px}
+ .workspace .source-area{padding-inline:20px}.workspace .note-tabs{margin-inline:20px}
+ .workspace .composer{padding-inline:14px}
+ .glass-shell::after{background:radial-gradient(circle 66px at var(--shine-x,50%) var(--shine-y,50%),rgba(255,255,255,var(--shine-presence,0)) 0%,transparent 100%);padding:var(--glass-rim);mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
+ .glass-shell.optics-ready{backdrop-filter:var(--optic-filter) saturate(1.6)}
+ .glass-shell::before{box-shadow:inset 0 0 1px #fff}
+}
+.night{--surface:#2d3137;--surface2:#343840;--secondary:#c0c6cf;--muted:#a8b0b9}
+.night .reading-footer input::-webkit-slider-thumb{background:#aeb9c8;border-color:#8b9aab}
+.night .animation-param input[type=range]::-webkit-slider-thumb{background:#9aa9bd}
+.glass-control::before,.selection-tools::before{background:radial-gradient(circle 40px at var(--shine-x,50%) var(--shine-y,50%),rgba(255,255,255,var(--shine-presence,0)),transparent);padding:3px;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
+@media(prefers-reduced-transparency:reduce){.glass-control::before,.selection-tools::before{background:none}}
