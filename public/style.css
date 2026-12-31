@@ -435,3 +435,32 @@ dialog::backdrop{background:#17212a37;backdrop-filter:blur(5px)}
 .cache-state{grid-column:1/-1;text-align:center;color:var(--secondary);font-size:11px;margin-top:8px}
 
 .chart-cursor,.chart-point{pointer-events:none}
+
+/* v0.8 — magnetic inspector, inspired by window composition rather than decoration.
+   Only the movable inspector gets a material edge; the PDF stays opaque. */
+main{position:relative}
+#dock-target{display:none;pointer-events:none}
+#thread-title{user-select:none}
+@media(min-width:980px){
+ .workspace{margin:5px 10px 10px 0;border-radius:18px;border:1px solid var(--glass-edge);box-shadow:0 0 0 1px var(--hair),0 3px 14px #20252a08;background:var(--panel)}
+ .workspace-header{padding-inline:11px;gap:2px}
+ #thread-title{cursor:grab;touch-action:none;padding:10px 3px;margin:0 2px}
+ #thread-title:active{cursor:grabbing}
+ .dock-toggle{color:var(--secondary)}
+ .dock-toggle[aria-pressed=true]{color:var(--accent);background:var(--accent-fill)}
+ main.panel-floating{grid-template-columns:minmax(0,1fr)}
+ main.panel-floating .workspace{position:absolute;left:var(--float-x,12px);top:var(--float-y,12px);width:var(--float-w,420px);height:var(--float-h,690px);margin:0;z-index:18;box-shadow:0 0 0 1px var(--line),inset 0 1px 0 var(--glass-edge),0 20px 42px #20232a29,0 3px 8px #24283013;border-radius:21px;border:1px solid var(--glass-edge);transform-origin:top left}
+ main.panel-floating .workspace #resize-panel{display:none}
+ .panel-floating .workspace-header{border-radius:20px 20px 0 0;background:linear-gradient(var(--glass),transparent);backdrop-filter:blur(18px) saturate(1.15)}
+ .dragging-inspector{cursor:grabbing;user-select:none}.dragging-inspector .textLayer{pointer-events:none}
+ main.dock-preview #dock-target{display:block;position:absolute;top:5px;right:10px;bottom:10px;width:var(--panel-width);z-index:17;border:1px solid var(--widget-blue);border-radius:18px;background:var(--widget-blue-soft);box-shadow:inset 0 0 0 2px var(--glass),0 0 16px var(--widget-blue-soft);animation:dock-appear .18s ease-out}
+ #dock-target span{position:absolute;top:8px;left:50%;transform:translateX(-50%);color:var(--accent);font-size:11px;background:var(--panel);border-radius:15px;padding:6px 10px;white-space:nowrap}
+ /* A small elastic edge cue appears only on proximity; no blocking overlay. */
+ main.dock-preview .workspace::after{content:'';position:absolute;right:-8px;top:44%;height:64px;width:9px;background:var(--widget-blue);opacity:.35;border-radius:50% 7px 7px 50%;pointer-events:none}
+ @keyframes dock-appear{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:translateX(0)}}
+ .night .workspace{box-shadow:0 0 0 1px var(--hair),0 4px 17px #0002}
+ .night main.panel-floating .workspace{box-shadow:0 0 0 1px var(--line),0 18px 42px #0007}
+}
+@media(prefers-reduced-transparency:reduce){.panel-floating .workspace-header{background:var(--panel);backdrop-filter:none}}
+
+@media(min-width:980px){.workspace .composer{border-radius:0 0 17px 17px}.panel-floating .workspace .composer{border-radius:0 0 20px 20px}}

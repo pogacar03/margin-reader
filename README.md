@@ -98,3 +98,12 @@ Verification: seven Node tests passed, including facing-page mapping for both co
 将解释区从模板式方框改为连续笔记内容：贴近原文的轻量引用、文字标签、图标播放控件、无边框图表、滑块参数与精确数值输入。不是为每种内容套相同的状态图：线程池使用真实模拟积压图（可点击柱体跳秒、浅色代表未来模拟结果）、B+ 树使用有序键/父子分支、TCP 使用消息时序图、缓存使用双值一致性视图。阅读进度下方的点对应实际高亮所在跨页，点击打开关联笔记。四种 widget 保存时仍沿用现有模型数据和参数/步数，不改变存储 schema。任意模型生成的未知概念仍使用有界通用 SVG 图解，而不是任意执行 HTML；内置模板与 DEMO 不等于 AI 已实时生成。ISBN 功能继续延期。
 
 运行截图：[线程池](docs/v0.7-queue-note.jpg) · [B+ 树](docs/v0.7-bplus-tree.jpg) · [TCP](docs/v0.7-tcp-handshake.jpg) · [缓存一致性](docs/v0.7-cache-consistency.jpg)。验证入口为 npm test、reader_flow.py、v5_features.py、ui_quality.py、widgets.py。尚未实测原生 Mac/Safari 或真实 Codex。
+
+
+## v0.8 — 磁吸工作区
+
+参考 [David Oti / MorphGlass 的真实窗口排列演示](https://x.com/iamdavidoti/status/2138235111103770871)。借鉴的是窗体可分离、拖动、贴合的交互，不复制系统窗口管理代码、素材或壁纸。桌面宽度≥980px 时，点击笔记窗标题旁的分离图标，或直接拖动标题，即可成为独立浮窗；拖到应用右边缘出现贴合提示，松手恢复无覆盖的双栏布局，或点按钮直接贴合。窗口位置及布局本机保存，窄宽度自动回到原布局，减弱动态时关闭过渡。重新布局保留当前笔记编辑、提问草稿及图解状态。默认仍为右侧并排，不遮挡书页。它是应用内部布局，不控制系统其他窗口，无额外依赖或权限。
+
+真实截图：[并排贴合](docs/v0.8-docked.jpg) · [自由浮窗](docs/v0.8-floating.jpg) · [吸附提示](docs/v0.8-magnetic-preview.jpg)。测试入口新增 test/dock-layout.test.mjs 和 test/browser/dock_flow.py；未验证 macOS 原生 API 或实时 Codex，ISBN 仍未实现。
+
+验证结果：22 项 Node 测试通过；dock_flow 分别以普通动画及减弱动态跑通，另有 UI 适配、阅读器、四种 widgets、OCR 和真实公共搜索回归通过。
