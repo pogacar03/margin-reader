@@ -54,3 +54,21 @@
 ## v0.9 — 明确玻璃本身与磁吸均保留
 
 用户明确纠正 v0.8：要参考 MorphGlass 的光学玻璃材质，同时仍保留磁吸。实现透明圆角斜面、按边缘法线生成 RG 位移图、Chromium SVG 折射、细高光与环境色、靠近边缘的指针反光。边框内保持连续笔记，不以透明度损害正文可读性。仅透明窗框和功能控件使用玻璃，纸面仍是原 PDF。不支持 URL backdrop-filter 的浏览器使用 CSS 玻璃；减弱透明偏好关闭光学过滤。原创 CSS 环境背景，无外部图像或素材。
+
+## v0.10 — Visual refinement, source-aware and document-first (2027-01-02)
+
+User supplied three references: UI animation libraries, vendor layout specifications, and [Unslop Dashboard](https://github.com/yasirnoori/unslop-dashboard). Use the methods rather than applying a dashboard template to an ebook. Relevant primary references:
+
+| Source | Principle borrowed | Stars at research |
+| --- | --- | ---: |
+| [Apple HIG Layout](https://developer.apple.com/design/human-interface-guidelines/layout) | Clear content hierarchy and predictable alignment. | — |
+| [Fluent 2 Layout](https://fluent2.microsoft.design/layout) | Multiples of four for spacing and grouping without enclosing cards. | — |
+| [Unslop Dashboard](https://github.com/yasirnoori/unslop-dashboard) | Audit content before restyling, use restrained semantic color, consistent icon stroke, real data. MIT; no source copied. | 835 |
+| [Motion Primitives](https://motion-primitives.com/) and [Animate UI](https://animate-ui.com/) | Short press and entrance transitions; guide motion only where it communicates an action. | — |
+
+No installation, remote code execution, new third-party dependencies or assets. Separate `public/refinement.css` layers a reversible visual refinement onto v0.9's material and dock implementations. Main surface is silver-blue with a small warm reflection (not a saturated wallpaper); keep the procedural glass filter and edge refraction. The sample PDF is still opaque. One accent for controls and data, amber for annotation source. Keep actual rendering and storage state unchanged.
+
+- Consistent 4px spacing scale, improved text contrast and tab selection, visually aligned controls, real cover buttons, larger book thumbnails and an actual current-book color.
+- Move saved-note editing and full-thread navigation above variable-length figures, so those core actions are not hidden below a tall graph. Titles, notes, data, source links and existing menu actions remain.
+- Controls have localized spring-like press feedback and a restrained dialog entrance. The composer shows action labels only when its available width allows, and grows with real text in supporting browsers; it is compact when empty. No decorative loops. Reduced motion/transparency and increased contrast stay supported.
+- Compare the same original synthetic PDF and the same selected note with the v0.9 screenshots; test real rendering, label geometry, accessible cover navigation, notes and motion preference, not a mockup. No private books are used.

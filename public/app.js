@@ -126,12 +126,12 @@ function renderFinalNote(n,el){
    const old=n.finalNote||{};
    n.finalNote={...old,text:input.value,updated:Date.now(),...(source?{answerId:source.id,model:source.model,diagram:structuredClone(source.diagram||[]),animationState:structuredClone(source.animationState||{}),sources:structuredClone(source.sources||[]),source:source.source,visualize:source.visualize}: {})};
    await persist(n);noteMode='final';updateMeta();renderCards();
-  }),makeButton('取消',()=>renderCards()));input.focus();
+  },'note-primary'),makeButton('取消',()=>renderCards()));input.focus();
  };
- actions.append(makeButton(note?'编辑最终笔记':'写最终笔记',()=>edit()),makeButton('查看完整对话',()=>{noteMode='chat';updateMeta();renderCards()}));
- panel.append(h,body);
+ actions.append(makeButton(note?'编辑最终笔记':'写最终笔记',()=>edit(),'note-primary'),makeButton('查看完整对话',()=>{noteMode='chat';updateMeta();renderCards()}));
+ panel.append(h,body,actions);
  if(note){const animation=renderAnimation(note,n,true);if(animation)panel.append(animation);if(note.sources?.length)panel.append(sourceLinks(note.sources));const meta=document.createElement('p');meta.className='note-meta';meta.textContent='用户保存 · '+new Date(note.updated).toLocaleString();panel.append(meta)}
- panel.append(actions);el.append(panel);
+ el.append(panel);
  return edit;
 }
 function saveAsFinal(n,a){
@@ -249,9 +249,9 @@ async function renderLibrary(){
   const list=$('book-list');list.replaceChildren();
   const books=(await listBooks()).sort((a,b)=>b.updated-a.updated);
   for(const b of books){
-    const row=document.createElement('div');row.className='book-row';const coverIcon=document.createElement('span');coverIcon.className='book-icon';
+    const row=document.createElement('div');row.className='book-row';const coverIcon=makeButton('',()=>openBook(b),'book-icon');coverIcon.setAttribute('aria-label','打开《'+b.name+'》');
     const info=makeButton('',()=>openBook(b),'book-info'),title=document.createElement('strong'),meta=document.createElement('small');
-    title.textContent=b.name;meta.textContent='第 '+(b.page||1)+' / '+b.total+' 页  ·  '+reviewCount(await listAnnotations(b.id))+' 待回顾';const progress=document.createElement('span');progress.className='book-progress';const fill=document.createElement('i');fill.style.width=Math.min(100,Math.max(0,(b.page||1)/Math.max(1,b.total)*100))+'%';progress.append(fill);info.append(title,meta,progress);
+    title.textContent=b.name;if(book?.id===b.id)row.classList.add('current-book');meta.textContent='第 '+(b.page||1)+' / '+b.total+' 页  ·  '+reviewCount(await listAnnotations(b.id))+' 待回顾';const progress=document.createElement('span');progress.className='book-progress';const fill=document.createElement('i');fill.style.width=Math.min(100,Math.max(0,(b.page||1)/Math.max(1,b.total)*100))+'%';progress.append(fill);info.append(title,meta,progress);
     row.append(coverIcon,info,makeButton('重命名',async()=>{const name=prompt('书名',b.name)?.trim();if(!name)return;const latest=await getBook(b.id);latest.name=name.slice(0,200);await putBook(latest);if(book?.id===b.id){book={...book,name:latest.name};$('book').textContent=book.name}await renderLibrary()}),makeButton('删除',async()=>{if(pending||loading||turning)return;if(!confirm('删除《'+b.name+'》及相关标注？请先备份。'))return;await removeBook(b.id);if(book?.id===b.id){book=null;pdf?.destroy();pdf=null;notes=[];currentId=null;spreads=[];for(const el of [$('left'),$('right')]){el.dataset.page='';el.querySelector('canvas').width=0;el.querySelector('.textLayer').replaceChildren();el.querySelector('.highlight-layer').replaceChildren()}$('book').textContent='选择一本书';localStorage.removeItem('margin-last-book');updateMeta();renderCards()}await renderLibrary()}));list.append(row);lazyCover(b,coverIcon);
   }
 }

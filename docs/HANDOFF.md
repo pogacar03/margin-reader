@@ -95,3 +95,9 @@
 ## v0.9 — optical glass and magnetic inspector
 
 重做玻璃材质并保留 v0.8 磁吸自由窗。新增 public/glass.js 与其几何单测，采用程序生成位移纹理、边缘光及降级 CSS，阅读内容保持独立清晰表面。用户同时授权将仓库改为公开、非商业源码许可；采用 PolyForm Noncommercial 1.0.0，商业许可须另行协商，可以选择营收分成，不预设比例。第三方依赖保持原许可证。未实现 ISBN，实时 Codex 与 Mac/Safari 原生渲染仍待实机验证。
+
+## v0.10 — design refinement and interaction clarity
+
+User asked to beautify the existing Margin project after sharing UI motion libraries, vendor design guidance, and Unslop Dashboard. Keep the optical glass and magnetic inspector; no new framework or dashboard. See DESIGN_SYSTEM.md. The separate refinement stylesheet establishes a unified space/color/typography rhythm; original PDF is unchanged. Real book cover buttons, primary note editing before the chart, responsive composer labels, compact auto-growing input and modest action feedback are functional refinements, not new AI capabilities. Same local storage keys and existing document/thread state. No license changes, no ISBN/EPUB implementation, no user data in Git. Demo/browser tests are separate from unverified live Codex and actual Mac/Safari.
+
+Cloud validation: 24 Node tests and seven real Chromium browser regression groups passed (refinement, magnetic docking, widgets, responsive UI, optical edge pixel change/fallback, reader/storage/backup, public index search and OCR). Refinement verified actual covers open the book, saved-note edit action above visualization, labels fitting the composer, persisted chart state and reduced motion. Screenshots: [reader](v0.10-reader.jpg), [dark](v0.10-dark.jpg), [floating](v0.10-floating.jpg), [bookshelf](v0.10-library.jpg), [mobile](v0.10-mobile.jpg). Native Safari and live Codex remain unverified.
