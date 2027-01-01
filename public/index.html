@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Margin</title><link rel="stylesheet" href="/pdfjs/web/pdf_viewer.css"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/refinement.css"></head>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Margin</title><link rel="stylesheet" href="/pdfjs/web/pdf_viewer.css"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/refinement.css"><link rel="stylesheet" href="/composition.css"></head>
 <body><div class="window">
 <header class="topbar">
   <div class="brand"><button id="library-toggle" title="打开书架" aria-label="打开书架"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="5" height="14" rx="1.2"/><rect x="10.1" y="5" width="4" height="14" rx="1"/><path d="m17 5 3.5 13.8"/></svg><span>书架</span></button><strong>Margin</strong></div>
@@ -8,6 +8,7 @@
 </header>
 <main id="main">
 <section class="reader" aria-label="原文阅读">
+<div class="reader-glass" data-optic="shell" aria-hidden="true"></div><div class="reading-content">
 <div class="reading-toolbar" aria-label="阅读工具">
   <div class="group glass-control nav-tools" data-optic="control">
     <button id="toc" title="目录" aria-label="目录"><svg viewBox="0 0 24 24"><rect x="4" y="4.5" width="16" height="15" rx="2"/><path d="M9 5v14m2.5-10h5m-5 3h5m-5 3h3.5"/></svg></button>
@@ -28,8 +29,9 @@
   </div>
 </div>
 <div id="scroll" class="book-stage"><div id="spread" class="spread"><div class="paper left" id="left"><canvas></canvas><div class="highlight-layer"></div><div class="textLayer"></div></div><div class="paper right" id="right"><canvas></canvas><div class="highlight-layer"></div><div class="textLayer"></div></div></div></div>
+<div class="reading-footer"><span id="progress-label">书页</span><div class="progress-rail"><input type="range" id="progress" min="0" max="1" value="0" aria-label="阅读进度"><div id="annotation-stops" aria-label="本书高亮位置"></div></div><span id="percent">0%</span></div></div>
 <div id="selection-tools" class="selection-tools" data-optic="control" hidden><button id="highlight-selection"><span class="marker"></span>高亮</button><span class="hairline"></span><button id="explain-selection">高亮并解释</button><button id="search-selection">高亮并搜索</button><button id="visual-selection">高亮并图解</button><button id="close-selection" title="关闭">×</button></div>
-<div class="reading-footer"><span id="progress-label">书页</span><div class="progress-rail"><input type="range" id="progress" min="0" max="1" value="0" aria-label="阅读进度"><div id="annotation-stops" aria-label="本书高亮位置"></div></div><span id="percent">0%</span></div></section>
+</section>
 <div id="dock-target" aria-hidden="true"><span>松开以贴合</span></div><aside class="workspace" id="workspace" aria-label="侧边对话">
 <div id="resize-panel" role="separator" aria-label="调整侧栏宽度" aria-orientation="vertical" tabindex="0"></div>
 <div class="glass-shell" data-optic="shell" aria-hidden="true"></div><div class="glass-content"><div class="workspace-header">

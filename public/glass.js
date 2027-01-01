@@ -59,7 +59,7 @@ export function mountOptics(){
  const update=el=>{
   const s=state.get(el),w=Math.round(el.offsetWidth),h=Math.round(el.offsetHeight);
   if(!w||!h||reduce.matches){el.classList.remove('optics-ready');return}
-  const radius=parseFloat(getComputedStyle(el).borderTopLeftRadius)||12,bevel=el.dataset.optic==='shell'?9:5;
+  const style=getComputedStyle(el),radius=parseFloat(style.borderTopLeftRadius)||12,bevel=el.dataset.optic==='shell'?(parseFloat(style.getPropertyValue('--glass-rim'))||9):5;
   const key=[w,h,radius,bevel].join(':');if(key===s.last){el.classList.add('optics-ready');return}s.last=key;
   const {width,height,pixels}=displacementPixels(w,h,radius,bevel,w*h>120000?.5:1);
   const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;const ctx=canvas.getContext('2d');

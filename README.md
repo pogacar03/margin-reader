@@ -2,7 +2,7 @@
 
 **A technical reading desk with AI in the margin.** Read the original PDF as a real two-page spread. Highlight a difficult passage, explore an interactive explanation, save the note in your own words, and return to the exact passage later.
 
-![Margin — two-page reading and interactive notes](docs/v0.10-reader.jpg)
+![Margin — two-page reading and interactive notes](docs/v0.11-composed.jpg)
 
 Margin is a local-first prototype for engineers who learn from books. It keeps the reading surface separate from the explanation: a conversation and its editable final note are anchored to the text that prompted them.
 
@@ -11,14 +11,14 @@ Margin is a local-first prototype for engineers who learn from books. It keeps t
 - **Read:** local PDF bookshelf, source-faithful facing pages with a cover-alignment option, page turn, zoom, table of contents, full-text search and local OCR.
 - **Understand:** select and highlight text, ask questions in an independent conversation, search public reference indexes, and explore interactive figures with real parameters.
 - **Remember:** save an editable final note, animation state and references; reopen a highlight to see them. Search or jump directly to a saved passage.
-- **Arrange:** dock or detach the inspector, move it freely, and snap it back. The glass frame uses procedural edge refraction on supported Chromium versions and CSS glass elsewhere. Light/dark and reduced-motion/transparency modes are supported. The refined reading surface has consistent spacing, visible contextual actions, and a compact composer that grows with text.
+- **Arrange:** dock or detach the inspector, move it freely, and snap it back. The two glass widgets share the same optical material and a narrow resize seam; the note widget detaches and magnetically rejoins the reading widget. Both frames use procedural edge refraction on supported Chromium versions and CSS glass elsewhere. Light/dark and reduced-motion/transparency modes are supported. The refined reading surface has consistent spacing, visible contextual actions, and a compact composer that grows with text.
 - **Own your data:** PDF bytes, reading position, annotation geometry, notes and OCR results live in the browser's local database. Import once; export backups or Markdown notes. No app account or cloud library.
 
 | Floating inspector | Dark mode |
 | --- | --- |
-| ![Floating notes](docs/v0.10-floating.jpg) | ![Dark reading](docs/v0.10-dark.jpg) |
+| ![Floating notes](docs/v0.11-detached.jpg) | ![Dark reading](docs/v0.11-dark.jpg) |
 
-[Bookshelf and reading progress](docs/v0.10-library.jpg)
+[Magnetic docking preview](docs/v0.11-snap.jpg) · [Bookshelf and reading progress](docs/v0.10-library.jpg) · [Stacked mobile widgets](docs/v0.11-mobile.jpg)
 
 ## Try it
 

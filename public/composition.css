@@ -1,0 +1,150 @@
+/* v0.11 — A composable tool surface, not a document next to another app.
+   Both sides are actual glass widgets with the same continuous material,
+   edge optics, size and vertical alignment. The document remains opaque.
+   The existing inspector is the detachable member; no storage migration. */
+:root {
+ --widget-gap:5px;
+ --widget-inset:12px;
+ --widget-rim:9px;
+ --widget-radius:25px;
+ --widget-surface:#f7f9fb;
+ --widget-reader:#e7ecf1;
+ --widget-seam:#65778c58;
+ --widget-halo:#9db7d45c;
+}
+main{
+ padding:5px var(--widget-inset) var(--widget-inset);
+ gap:var(--widget-gap);
+}
+.reader,.workspace,main.panel-floating .workspace {
+ position:relative;
+ padding:var(--widget-rim);
+ margin:0;
+ border:0;
+ border-radius:var(--widget-radius);
+ background:transparent;
+ box-shadow:0 1px 3px #273b4e1c,0 12px 32px var(--shell-shadow),0 0 0 1px #52667a26;
+ overflow:visible;
+ --glass-rim:var(--widget-rim);
+ --glass-radius:var(--widget-radius);
+}
+/* Both shells inherit their actual radius for the procedural optical map. */
+.reader-glass,.workspace .glass-shell{
+ display:block;position:absolute;inset:0;border-radius:inherit;z-index:0;
+ pointer-events:none;background:var(--shell-color);
+ -webkit-backdrop-filter:blur(4px) saturate(1.55);
+ backdrop-filter:blur(4px) saturate(1.55);
+ box-shadow:inset 0 1px 2px var(--shell-specular),inset 0 -1px 1px #fff9,inset 3px 0 4px #fff4,inset -3px 0 5px #52677a22;
+}
+.reader-glass.optics-ready,.workspace .glass-shell.optics-ready{
+ backdrop-filter:var(--optic-filter) saturate(1.6)
+}
+.reader-glass::before,.workspace .glass-shell::before{
+ content:'';position:absolute;inset:0;border-radius:inherit;padding:var(--widget-rim);
+ pointer-events:none;
+ background:linear-gradient(145deg,#ffffffed 0%,#f3f9ff90 14%,#c1d6ef30 32%,#ffffff16 46%,#f7fbff80 63%,#d5e5f3b0 76%,#e4cfb77d 93%,#a6b0ba40);
+ mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;
+ box-shadow:inset 0 0 1px #fff;
+}
+.reader-glass::after,.workspace .glass-shell::after{
+ content:'';position:absolute;inset:1px;border-radius:calc(var(--widget-radius) - 1px);
+ border:1px solid #ffffffb0;
+ background:radial-gradient(circle 66px at var(--shine-x,50%) var(--shine-y,50%),rgba(255,255,255,var(--shine-presence,0)),transparent);
+ padding:var(--widget-rim);mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;
+ box-shadow:inset 0 1px 2px #fff7,inset 0 -1px 2px #52677a40;pointer-events:none;
+}
+.reading-content,.workspace .glass-content{
+ position:relative;z-index:1;min-width:0;min-height:0;flex:1;display:flex;flex-direction:column;
+ border-radius:calc(var(--widget-radius) - var(--widget-rim));
+ background:var(--widget-surface);
+ box-shadow:0 0 0 1px #30435a27,0 1px 3px #30435a13;
+}
+.reading-content {background:var(--widget-reader)}
+.book-stage{
+ margin:0 var(--s1);border-radius:0;
+ padding-top:var(--s2);padding-bottom:var(--s4)
+}
+.spread{box-shadow:0 0 0 1px #273b4e20,0 4px 10px #273b4e14,0 20px 32px #273b4e17}
+.reading-toolbar,.workspace-header,.panel-floating .workspace-header{
+ height:48px;border-radius:calc(var(--widget-radius) - var(--widget-rim)) calc(var(--widget-radius) - var(--widget-rim)) 0 0;
+ background:linear-gradient(180deg,#ffffff80,transparent);
+}
+.reading-toolbar{padding:4px var(--s3);gap:var(--s2)}
+/* Place the same toolbar rhythm and quiet footer inside each widget. */
+.reading-footer{
+ min-height:44px;padding:5px var(--s4) 9px;border-radius:0 0 calc(var(--widget-radius) - var(--widget-rim)) calc(var(--widget-radius) - var(--widget-rim));
+ background:linear-gradient(0deg,#ffffff35,transparent)
+}
+.reading-footer .progress-rail{height:28px}
+#annotation-stops{top:21px}
+.workspace .composer,.panel-floating .workspace .composer{
+ border-radius:0 0 calc(var(--widget-radius) - var(--widget-rim)) calc(var(--widget-radius) - var(--widget-rim));background:none
+}
+@media(min-width:980px){
+ main.panel-floating .workspace{position:absolute;z-index:18}
+ main.dock-preview #dock-target{
+  top:5px;right:var(--widget-inset);bottom:var(--widget-inset);width:var(--panel-width);
+  border-radius:var(--widget-radius);border-color:#fafdffff;
+  background:#e1ecfa5c;box-shadow:inset 0 0 0 6px #ffffff55,inset 0 1px 2px #fff,0 4px 24px var(--widget-halo);
+ }
+ main.dock-preview .reader-glass{
+  box-shadow:inset 0 1px 2px var(--shell-specular),inset -4px 0 8px #ffffffc0,0 0 16px var(--widget-halo)
+ }
+ main.dock-preview .workspace::after{background:linear-gradient(90deg,#e0efffed,#fff9,transparent)}
+ /* The narrow seam is a working resize handle, not a decorative divider. */
+ #resize-panel{
+  width:13px;left:-9px;top:0;bottom:0;z-index:20;cursor:col-resize
+ }
+ #resize-panel::before{
+  content:'';position:absolute;left:3px;top:calc(50% - 27px);width:5px;height:54px;border-radius:4px;
+  background:var(--widget-seam);box-shadow:0 0 0 1px #ffffff77;opacity:.8;
+  transition:opacity 160ms,background 160ms,transform 160ms
+ }
+ #resize-panel:hover::before,#resize-panel:focus-visible::before,.resizing-panel #resize-panel::before{opacity:1;background:var(--accent);transform:scaleX(1.25)}
+ main.panel-floating #resize-panel{display:none}
+}
+.night{
+ --widget-surface:#282d36;--widget-reader:#232b36;--widget-seam:#aac2dc7a;--widget-halo:#7297bd65
+}
+.night .reader-glass::before,.night .workspace .glass-shell::before{background:linear-gradient(145deg,#e0edffcc,#afc7e65e 20%,#b6cbe514 40%,#dbe9fb4c 66%,#c8b2988c 94%)}
+.night .reader-glass::after,.night .workspace .glass-shell::after{border-color:#d5e7ff58}
+.night .reading-content,.night .workspace .glass-content{box-shadow:0 0 0 1px #0006,0 1px 4px #0007}
+.night .reading-toolbar,.night .workspace-header,.night .panel-floating .workspace-header{background:linear-gradient(180deg,#ffffff0c,transparent)}
+.night .reading-footer{background:linear-gradient(0deg,#ffffff06,transparent)}
+.night .spread{box-shadow:0 0 0 1px #0005,0 8px 24px #0005}
+@media(max-width:1150px){
+ :root{--widget-inset:8px;--widget-gap:4px}
+ .reading-toolbar{gap:4px;padding-inline:7px}
+}
+@media(min-width:741px) and (max-width:979px){
+ :root{--widget-rim:6px;--widget-radius:19px}
+}
+@media(max-width:740px){
+ :root{--widget-rim:4px;--widget-radius:17px;--widget-inset:4px;--widget-gap:5px}
+ main{padding-top:3px;grid-template-rows:minmax(0,47fr) minmax(0,53fr)}
+ main.panel-closed{grid-template-rows:minmax(0,1fr)}
+ .reading-toolbar{height:42px;gap:3px;padding:3px 4px}
+ .reading-footer{min-height:30px;padding:3px 8px}
+ .reading-footer .progress-rail{height:22px}
+ #annotation-stops{top:16px}
+ .book-stage{margin:0 2px;padding-top:4px;padding-bottom:6px}
+ .workspace-header{height:40px}
+ .workspace{overflow:visible}
+}
+@media(max-width:395px){.reading-toolbar{gap:2px;padding-inline:2px}.glass-control{padding:2px}.group #num{min-width:44px}}
+@media(prefers-reduced-transparency:reduce){
+ .reader-glass,.reader-glass.optics-ready,.workspace .glass-shell,.workspace .glass-shell.optics-ready{background:var(--surface);backdrop-filter:none;-webkit-backdrop-filter:none}
+ .reader-glass::before,.reader-glass::after,.workspace .glass-shell::before,.workspace .glass-shell::after{display:none}
+ .reading-content,.workspace .glass-content{background:var(--panel)}
+}
+@media(prefers-reduced-motion:reduce){#resize-panel::before{transition:none!important}}
+
+/* Deliberately opaque interior and explicit contrast on all controls. A moving
+   inspector must not reveal the PDF text beneath its own note. */
+:root.night {
+ --ink:#e8ecf2;--secondary:#bdc8d8;--muted:#a4afbe;--accent:#8abaff;--accent-fill:#8abaff20;
+ --widget-surface:#282d36;--widget-reader:#232b36;
+}
+.night .brand button,.night .group #num,.night .group button:not([aria-pressed=true]),.night .toolbar-icon,.night .thread-menu summary,.night .source-area #anchor,.night .source-area #jump,.night .note-tabs button:not([aria-pressed=true]),.night .composer-tools button:not(#ask),.night .animation-controls button:not(:nth-child(2)),.night .animation-controls select,.night .note-actions button:not(.note-primary) {color:var(--secondary)}
+.night .note-tabs button[aria-pressed=true]{color:var(--ink)}
+.night .note-actions .note-primary {color:var(--accent);background:var(--accent-fill)}

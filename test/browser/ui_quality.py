@@ -13,7 +13,8 @@ with sync_playwright() as p:
   nav=page.locator('.nav-tools').bounding_box();pages=page.locator('.page-tools').bounding_box();display=page.locator('.display-tools').bounding_box()
   assert nav['x']+nav['width']<=pages['x']+1,(width,nav,pages)
   assert pages['x']+pages['width']<=display['x']+1,(width,pages,display)
-  assert display['x']+display['width']<=page.locator('.reader').bounding_box()['width']+1
+  reader=page.locator('.reader').bounding_box()
+  assert display['x']+display['width']<=reader['x']+reader['width']+1
   if width==390:page.screenshot(path=SCREENS+'/v0.6-mobile.jpg',quality=92)
  page.set_viewport_size({'width':1440,'height':900})
  page.locator('#panel-toggle').click();page.wait_for_function("document.querySelector('#main').classList.contains('panel-closed')")
