@@ -10,8 +10,8 @@ with sync_playwright() as p:
  errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
  page.goto(base);page.wait_for_selector('#left .textLayer span')
  assert page.locator('#explain span').is_visible()
- assert page.locator('#web-search span').is_visible()
- assert page.locator('#mode').inner_text().find('DEMO')>=0
+ assert page.locator('#guide span').is_visible()
+ assert page.locator('#mode').inner_text().find('演示')>=0
  page.locator('#library-toggle').click();page.wait_for_selector('.book-icon img',state='visible');page.wait_for_timeout(260)
  page.screenshot(path=screens+'/v0.10-library.jpg',quality=88)
  page.locator('.book-icon').first.click();page.wait_for_selector('#library',state='hidden')
@@ -23,7 +23,7 @@ with sync_playwright() as p:
  page.locator('.card button',has_text='存为最终笔记').click()
  page.locator('.final-note-panel textarea').fill('每秒到达100个请求，8个线程每秒处理80个；第5秒积压100。')
  page.get_by_role('button',name='保存最终笔记').click();page.wait_for_selector('.final-note-panel .queue-chart')
- edit=page.get_by_role('button',name='编辑最终笔记')
+ edit=page.get_by_role('button',name='点击修改最终笔记')
  assert edit.bounding_box()['y']<page.locator('.final-note-panel .animation-player').bounding_box()['y']
  assert '积压 100' in page.locator('.animation-metrics').text_content()
  assert edit.bounding_box()['y']<page.locator('.composer').bounding_box()['y']

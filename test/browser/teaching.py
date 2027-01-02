@@ -1,0 +1,58 @@
+"""Exercise the guided reading loop without invoking a real AI account."""
+import os
+from playwright.sync_api import sync_playwright,expect
+
+base=os.environ.get('MARGIN_URL','http://127.0.0.1:4179')
+screens=os.environ.get('SCREENSHOT_DIR','/tmp')
+with sync_playwright() as p:
+ browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM'))
+ page=browser.new_page(viewport={'width':1440,'height':900},reduced_motion='reduce')
+ page.set_default_timeout(8000)
+ errors=[]
+ page.on('pageerror',lambda e:errors.append(str(e)))
+ page.goto(base)
+ loc=page.locator('#left .textLayer span').filter(has_text='thread').first
+ loc.wait_for()
+ page.locator('#ai-settings').click()
+ expect(page.locator('#ai-options input')).to_have_count(6)
+ page.locator('input[value="codex"]').check()
+ page.locator('#ai-dialog').screenshot(path=screens+'/ai-settings.png')
+ page.locator('#ai-close').click()
+ expect(page.locator('#mode')).to_contain_text('演示')
+ b=loc.bounding_box()
+ page.mouse.move(b['x']+1,b['y']+b['height']/2)
+ page.mouse.down()
+ page.mouse.move(b['x']+b['width']-1,b['y']+b['height']/2,steps=10)
+ page.mouse.up()
+ assert b['x']+b['width']<page.locator('#right').bounding_box()['x']
+ page.locator('#guide-selection').click()
+ body=page.locator('.card .body').last
+ expect(body).to_contain_text('排队')
+ expect(page.locator('#right .highlight')).to_have_count(0)
+ expect(body).not_to_contain_text('20 个')
+ page.screenshot(path=screens+'/guided-reading.png')
+ page.locator('#question').fill('80')
+ page.locator('#question').press('Enter')
+ expect(body).to_contain_text('没处理')
+ page.get_by_role('button',name='给点提示').click()
+ expect(body).to_contain_text('处理能力')
+ page.reload()
+ expect(body).to_contain_text('处理能力')
+ expect(page.locator('#guide')).to_have_attribute('aria-pressed','true')
+ page.get_by_role('button',name='给点提示').click()
+ expect(body).to_contain_text('收银台')
+ page.get_by_role('button',name='直接看答案').click()
+ expect(body).to_contain_text('每秒增长 20')
+ expect(page.locator('.teaching-actions')).to_have_count(0)
+ page.locator('#new-thread').click()
+ expect(page.locator('#guide')).to_have_attribute('aria-pressed','false')
+ page.set_viewport_size({'width':390,'height':844})
+ page.wait_for_timeout(350)
+ page.locator('#ai-settings').click()
+ expect(page.locator('#ai-dialog')).to_be_visible()
+ assert page.locator('#ai-dialog').evaluate('el=>el.scrollWidth<=el.clientWidth')
+ page.screenshot(path=screens+'/ai-mobile.png')
+ page.locator('#ai-close').click()
+ assert not errors,errors
+ print('PASS: AI settings, anchored question, response, two hints, refresh, reveal, new thread, mobile')
+ browser.close()

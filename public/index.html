@@ -1,11 +1,23 @@
 <!doctype html>
-<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Margin</title><link rel="stylesheet" href="/pdfjs/web/pdf_viewer.css"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/refinement.css"><link rel="stylesheet" href="/composition.css"></head>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Margin</title><link rel="stylesheet" href="/pdfjs/web/pdf_viewer.css"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/composition.css"></head>
 <body><div class="window">
 <header class="topbar">
-  <div class="brand"><button id="library-toggle" title="打开书架" aria-label="打开书架"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="5" height="14" rx="1.2"/><rect x="10.1" y="5" width="4" height="14" rx="1"/><path d="m17 5 3.5 13.8"/></svg><span>书架</span></button><strong>Margin</strong></div>
+  <div class="brand">
+   <strong><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M2 6Q9 4 15 8v20Q9 24 2 25zm28 0q-7-2-13 2v20q6-4 13-3z"/><path fill="var(--canvas)" d="M22 4h4v12l-2-2-2 2z"/></svg>Margin</strong><button id="library-toggle" title="打开书架" aria-label="打开书架"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="5" height="14" rx="1.2"/><rect x="10.1" y="5" width="4" height="14" rx="1"/><path d="m17 5 3.5 13.8"/></svg><span>书架</span></button></div>
   <div class="title" id="book">选择一本书</div>
-  <div class="header-end"><span id="mode">连接中</span><button id="panel-toggle" title="切换笔记侧栏" aria-label="切换笔记侧栏" aria-pressed="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.3"/><path d="M14.8 5v14m2-11h1.5m-1.5 3h1.5m-1.5 3h1.5"/></svg></button></div>
+  <div class="header-end"><button id="ai-settings" aria-label="AI 设置" aria-haspopup="dialog"><svg class="ai-glyph" viewBox="0 0 24 24"><path d="M10 4q0 8-8 8 8 0 8 8 0-8 8-8-8 0-8-8Zm9-3v6m-3-3h6"/></svg><span id="mode">AI</span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><button id="appearance-toggle" title="阅读外观" aria-label="阅读外观" popovertarget="appearance"><svg viewBox="0 0 24 24"><path d="M2 18 7 5h1l5 13m-9-5h7m4-2q5-3 6 1v6m0-5c-7 0-7 7-2 5l2-2"/></svg></button><button id="panel-toggle" title="进入纯阅读模式（Ctrl+Shift+Space）" aria-label="进入纯阅读模式" aria-pressed="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.3"/><path d="M14.8 5v14m2-11h1.5m-1.5 3h1.5m-1.5 3h1.5"/></svg></button></div>
 </header>
+<section id="appearance" popover aria-label="阅读外观">
+ <div class="appearance-head"><h2>阅读外观</h2><button id="reset-appearance">恢复默认</button></div>
+ <div class="theme-choices" role="group" aria-label="纸张颜色">
+  <button data-theme="paper"><span aria-hidden="true">Aa</span>原纸</button>
+  <button data-theme="soft"><span aria-hidden="true">Aa</span>柔纸</button>
+  <button data-theme="night"><span aria-hidden="true">Aa</span>夜读</button>
+ </div>
+ <label for="paper-light">纸面亮度<output id="light-value" for="paper-light"></output></label>
+ <input id="paper-light" type="range" min="70" max="100" step="1" value="96">
+ <div class="page-layout" role="group" aria-label="页面布局"><button id="show-single">单页</button><button id="show-spread">双页</button></div>
+</section>
 <main id="main">
 <section class="reader" aria-label="原文阅读">
 <div class="reader-glass" data-optic="shell" aria-hidden="true"></div><div class="reading-content">
@@ -30,7 +42,7 @@
 </div>
 <div id="scroll" class="book-stage"><div id="spread" class="spread"><div class="paper left" id="left"><canvas></canvas><div class="highlight-layer"></div><div class="textLayer"></div></div><div class="paper right" id="right"><canvas></canvas><div class="highlight-layer"></div><div class="textLayer"></div></div></div></div>
 <div class="reading-footer"><span id="progress-label">书页</span><div class="progress-rail"><input type="range" id="progress" min="0" max="1" value="0" aria-label="阅读进度"><div id="annotation-stops" aria-label="本书高亮位置"></div></div><span id="percent">0%</span></div></div>
-<div id="selection-tools" class="selection-tools" data-optic="control" hidden><button id="highlight-selection"><span class="marker"></span>高亮</button><span class="hairline"></span><button id="explain-selection">高亮并解释</button><button id="search-selection">高亮并搜索</button><button id="visual-selection">高亮并图解</button><button id="close-selection" title="关闭">×</button></div>
+<div id="selection-tools" class="selection-tools" data-optic="control" hidden><button id="highlight-selection"><span class="marker"></span>高亮</button><span class="hairline"></span><button id="guide-selection" title="围绕选中文字，一次想一个问题">启发式提问</button><button id="explain-selection">高亮并解释</button><button id="search-selection">高亮并搜索</button><button id="visual-selection">高亮并图解</button><button id="close-selection" title="关闭" aria-label="关闭选区菜单">×</button></div>
 </section>
 <div id="dock-target" aria-hidden="true"><span>松开以贴合</span></div><aside class="workspace" id="workspace" aria-label="侧边对话">
 <div id="resize-panel" role="separator" aria-label="调整侧栏宽度" aria-orientation="vertical" tabindex="0"></div>
@@ -44,11 +56,53 @@
 </div>
 <div id="history-controls" class="history-controls" hidden><div class="history-search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 4.5 4.5"/></svg><input id="history-search" type="search" aria-label="搜索本书对话" placeholder="搜索本书对话"></div><div class="history-filter"><button id="explanation-tab" aria-pressed="true">全部</button><button id="review-toggle" aria-pressed="false">待回顾 <span id="review-count">0</span></button></div></div>
 <div class="source-area" id="source-area" hidden>
-  <details id="source-detail"><summary><span class="source-symbol"><svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM14 3v5h5M8 12h8M8 16h7"/></svg></span><span id="anchor">PDF · 第 2 页</span><span class="source-title" id="source-title"></span><span class="chevron">⌄</span></summary><blockquote id="quote"></blockquote></details><button id="jump" hidden title="返回原文">↗</button>
+  <details id="source-detail"><summary><span class="source-symbol"><svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM14 3v5h5M8 12h8M8 16h7"/></svg></span><span id="anchor">PDF · 第 2 页</span><span class="source-title" id="source-title"></span><span class="chevron">⌄</span></summary><blockquote id="quote"></blockquote></details><button id="jump" hidden title="返回原文" aria-label="返回原文">↗</button>
 </div>
 <div id="note-tabs" class="note-tabs" hidden><button id="final-note-tab" aria-pressed="false">最终笔记</button><button id="chat-tab" aria-pressed="true">对话</button></div><div id="cards" class="explanations" role="log" aria-live="off"></div>
-<div class="composer"><div class="input-wrap"><textarea id="question" placeholder="Ask anything…" rows="1" aria-label="输入问题"></textarea><div class="composer-tools"><button id="explain" title="解释所选原文"><svg viewBox="0 0 24 24"><path d="M7 5h10a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-5l-5 3v-3a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3zM8 9h8m-8 4h5"/></svg><span>解释</span></button><button id="visual" title="生成图解"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="m8 14 3-3 3 2 3-5"/></svg><span>图解</span></button><button id="web-search" title="查询公开参考资料"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 4.5 4.5"/></svg><span>搜索</span></button><button id="new-note" title="写自己的笔记"><svg viewBox="0 0 24 24"><path d="M14 5H6a2 2 0 0 0-2 2v12h13a2 2 0 0 0 2-2v-5M11 13l-1 4 4-1 6-6-3-3z"/></svg><span>笔记</span></button><button id="attach-page" title="向 AI 附加原文所在页的截图" aria-pressed="false" aria-label="附页图"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="m5 16 4-4 3 3 3-5 4 5M8.6 9h.1"/></svg><span>附图</span></button><span class="composer-spacer"></span><button id="ask" aria-label="发送消息" title="发送消息"><svg viewBox="0 0 24 24"><path d="M12 18V6m-5 5 5-5 5 5"/></svg></button></div></div><div class="composer-meta"><span id="context-note">当前 PDF · 本地</span><span id="status" role="status"></span></div></div>
+<div class="composer"><div class="input-wrap"><textarea id="question" maxlength="4000" placeholder="Ask anything…" rows="1" aria-label="输入问题"></textarea><div class="composer-tools"><button id="guide" title="启发式提问，先给我一个小问题" aria-label="启发式提问"><svg viewBox="0 0 24 24"><path d="M9 18h6m-5 3h4M9 15c0-2-4-3-4-7a7 7 0 0 1 14 0c0 4-4 5-4 7M12 15v-4m-2-2 2 2 2-2"/></svg><span>启发</span></button><button id="explain" aria-label="解释原文" title="解释所选原文"><svg viewBox="0 0 24 24"><path d="M7 5h10a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-5l-5 3v-3a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3zM8 9h8m-8 4h5"/></svg><span>解释</span></button><button id="visual" aria-label="生成图解" title="生成图解"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="m8 14 3-3 3 2 3-5"/></svg><span>图解</span></button><button id="web-search" aria-label="搜索公开资料" title="查询公开参考资料"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 4.5 4.5"/></svg><span>搜索</span></button><button id="new-note" aria-label="写自己的笔记" title="写自己的笔记"><svg viewBox="0 0 24 24"><path d="M14 5H6a2 2 0 0 0-2 2v12h13a2 2 0 0 0 2-2v-5M11 13l-1 4 4-1 6-6-3-3z"/></svg><span>笔记</span></button><button id="attach-page" title="向 AI 附加原文所在页的截图" aria-pressed="false" aria-label="附页图"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="m5 16 4-4 3 3 3-5 4 5M8.6 9h.1"/></svg><span>附图</span></button><span class="composer-spacer"></span><button id="ask" aria-label="发送消息" title="发送消息"><svg viewBox="0 0 24 24"><path d="M12 18V6m-5 5 5-5 5 5"/></svg></button></div></div><div class="composer-meta"><span id="context-note">当前 PDF · 本地</span><span id="status" role="status"></span></div></div>
 </div></aside>
 </main></div>
-<dialog id="library"><div class="library-head"><div><h2>资料库</h2><p>本机书籍与阅读进度</p></div><button id="library-close" class="dialog-close" aria-label="关闭书架"><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg></button></div><div class="library-actions"><label class="import-button"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> 导入 PDF<input type="file" id="file" accept="application/pdf" multiple></label><button id="export-backup">导出书库备份</button><label class="import-button secondary">恢复备份<input type="file" id="backup" accept="application/json"></label></div><div id="book-list"></div><p class="library-foot">PDF 和笔记仅保存在此浏览器的本地数据库。清除站点数据前请备份。</p></dialog>
+<template id="first-conversation">
+ <div class="first-conversation">
+  <svg class="open-volume" viewBox="0 0 156 105" fill="none" aria-hidden="true">
+   <ellipse cx="76" cy="88" rx="61" ry="5" fill="currentColor" opacity=".08"/>
+   <g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.45">
+    <path fill="var(--illustration)" d="m14 42 7-4 58 10 56-11 7 43c-23-1-44 1-64 9-19-9-39-10-65-8z"/>
+    <path fill="var(--surface)" d="m20 37-2 40c23-1 45 1 60 10 16-9 34-10 60-11l-5-41c-21 0-39 2-55 12-17-9-35-11-58-10Z"/>
+    <path fill="var(--surface)" d="M26 29c18 0 35 4 52 16 12-11 29-16 49-18l5 43c-20 1-38 5-54 16-14-9-33-14-54-14z"/>
+    <path d="M78 45v40M36 40q17 2 31 10M35 48q18 2 29 9M35 56q10 1 17 4M93 50q10-6 24-9m-22 17 23-8" opacity=".6"/>
+    <path fill="var(--accent)" d="m102 33 9-3 4 31-5-3-4 6z"/>
+    <path d="M78 43c-1-10-5-20-14-30m15 26 9-20M53 23l-5-5m49-4 3-6"/>
+    <path fill="var(--illustration)" d="M74 28C61 27 59 16 58 9q16 3 16 19ZM83 28c-2-11 2-16 10-20 1 7-1 15-10 20Z"/>
+   </g>
+  </svg>
+  <h2>从书里选一句</h2>
+  <p>选中文字，就能和 AI 一起读。<br>也可以从当前页开始提问。</p>
+  <button class="history-new"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>新建对话</button>
+ </div>
+</template>
+<dialog id="ai-dialog" aria-labelledby="ai-title">
+ <form id="ai-form">
+  <div class="library-head"><h2 id="ai-title">AI 设置</h2><button type="button" class="dialog-close" id="ai-close" aria-label="关闭 AI 设置"><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg></button></div>
+  <p class="ai-caption">选择讲解和启发式提问使用的服务。</p>
+  <div id="ai-options" role="radiogroup" aria-label="AI 服务"></div>
+  <label id="ai-model-row">模型名称<input id="ai-model" type="text" autocomplete="off" maxlength="128" spellcheck="false"></label>
+  <p id="ai-help"></p>
+  <p id="ai-privacy">提问会把选段或当前页、附近页文字、最近 8 轮对话和相关搜索结果交给所选服务。附页图需手动开启。调用可能计费。</p>
+  <div id="ai-feedback" role="status"></div>
+  <div class="ai-actions"><button type="button" id="ai-test" title="只发送一句测试语，不含书籍和笔记，可能计费">测试连接</button><button type="submit" id="ai-apply">使用此服务</button></div>
+ </form>
+</dialog>
+<dialog id="library" aria-labelledby="library-title">
+ <div class="library-head">
+  <div><h2 id="library-title">书架</h2><p class="library-subtitle" id="library-stats">本机书籍</p></div>
+  <label class="import-button"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>导入 PDF<input type="file" id="file" accept="application/pdf" multiple></label>
+  <button id="library-close" class="dialog-close" aria-label="关闭书架"><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
+ </div>
+ <div id="book-list"></div>
+ <div class="library-actions">
+  <p class="library-foot">书籍和笔记保存在本机，清除数据前请先备份。</p>
+  <div class="library-backup"><button id="export-backup">导出备份</button><label class="import-button secondary">恢复备份<input type="file" id="backup" accept="application/json"></label></div>
+ </div>
+</dialog>
 <dialog id="nav-dialog"><div class="library-head"><div><h2 id="nav-title">导航</h2><p id="nav-hint"></p></div><button id="nav-close" class="dialog-close" aria-label="关闭导航"><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg></button></div><form id="nav-form"><input id="nav-input" type="search" placeholder="输入关键词或页码" aria-label="输入关键词或页码"><button type="submit">查找</button></form><div id="nav-results"></div></dialog><script type="module" src="/app.js"></script></body></html>

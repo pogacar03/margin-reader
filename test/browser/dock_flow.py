@@ -15,7 +15,7 @@ with sync_playwright() as p:
  page.locator('.final-note-panel textarea').fill('每秒到达100个请求，8个线程每秒处理80个；第5秒积压100。')
  page.get_by_role('button',name='保存最终笔记').click();page.wait_for_selector('.final-note-panel .queue-chart')
  page.screenshot(path=screens+'/v0.8-docked.jpg',quality=92)
- page.get_by_role('button',name='编辑最终笔记').click();page.locator('.final-note-panel textarea').fill('未保存的人工编辑不能被窗体布局清除。')
+ page.locator('.final-note-panel .body').click();page.locator('.final-note-panel textarea').fill('未保存的人工编辑不能被窗体布局清除。')
  page.locator('#question').fill('也保留提问草稿')
  before=page.locator('#workspace').bounding_box()
  page.locator('#dock-toggle').click();page.wait_for_function("document.querySelector('#main').classList.contains('panel-floating')")

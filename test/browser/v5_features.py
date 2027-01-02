@@ -3,8 +3,11 @@ from reportlab.pdfgen import canvas
 from PIL import Image,ImageDraw,ImageFont
 import os,tempfile
 root=tempfile.mkdtemp()
+# Use host-native fonts, with Pillow's built-in font as a fallback.
+font_path=os.environ.get('MARGIN_TEST_FONT') or next((f for f in ['/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',r'C:\Windows\Fonts\arial.ttf','/System/Library/Fonts/Supplemental/Arial.ttf'] if os.path.isfile(f)),None)
+font=ImageFont.truetype(font_path,48) if font_path else ImageFont.load_default()
 # original scan, no text layer
-png=os.path.join(root,'scan.png');im=Image.new('RGB',(1200,900),'white');d=ImageDraw.Draw(im);font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',48);d.text((70,120),'SCANNED DOCUMENT',font=font,fill='black');d.text((70,220),'OCR restores selectable words.',font=font,fill='black');im.save(png)
+png=os.path.join(root,'scan.png');im=Image.new('RGB',(1200,900),'white');d=ImageDraw.Draw(im);d.text((70,120),'SCANNED DOCUMENT',font=font,fill='black');d.text((70,220),'OCR restores selectable words.',font=font,fill='black');im.save(png)
 scan=os.path.join(root,'scan.pdf');c=canvas.Canvas(scan,pagesize=(600,450));c.bookmarkPage('scan');c.addOutlineEntry('Scanned document','scan');c.drawImage(png,0,0,width=600,height=450);c.showPage();c.save()
 base=os.environ.get('MARGIN_URL','http://127.0.0.1:4179');screens=os.environ.get('SCREENSHOT_DIR','/tmp')
 with sync_playwright() as p:
@@ -19,12 +22,24 @@ with sync_playwright() as p:
  player.get_by_role('button',name='上一步').click();assert '1 / 9' in player.locator('.animation-controls').inner_text();player.get_by_role('button',name='下一步').click()
  page.locator('.card button',has_text='存为最终笔记').click();page.locator('.final-note-panel textarea').fill('我的最终笔记：线程池容量为线程数除以任务时长。')
  page.get_by_role('button',name='保存最终笔记').click();page.wait_for_function("document.querySelector('.final-note-panel .body')?.textContent.includes('我的最终笔记')")
+ body=page.locator('.final-note-panel .body')
+ assert body.get_attribute('role')=='button'
+ rect=body.bounding_box()
+ x,y=rect['x']+4,rect['y']+12
+ page.mouse.move(x,y);page.mouse.down();page.mouse.move(x+64,y,steps=8);page.mouse.up()
+ assert page.evaluate("window.getSelection().toString().length>0") and body.is_visible()
+ body.click(position={'x':45,'y':12})
+ editor=page.locator('.final-note-panel textarea')
+ assert editor.evaluate('e=>document.activeElement===e && e.selectionStart>0 && e.selectionStart<e.value.length')
+ editor.fill('我的最终笔记：已直接修改')
+ page.get_by_role('button',name='保存最终笔记').click()
+ page.wait_for_function("document.querySelector('.final-note-panel .body')?.textContent.includes('已直接修改')")
  page.screenshot(path=screens+'/v0.6-animated-note.jpg',quality=90)
  page.get_by_role('button',name='下一跨页').click();page.wait_for_function("document.querySelector('#num').textContent.includes('4–5')")
  page.get_by_role('button',name='上一跨页').click();page.wait_for_selector('#left .highlight')
  b=page.locator('#left .highlight').first.bounding_box();page.mouse.click(b['x']+b['width']/2,b['y']+b['height']/2)
  page.wait_for_selector('.final-note-panel .body');assert '我的最终笔记' in page.locator('.final-note-panel .body').inner_text()
- page.reload();page.wait_for_selector('.final-note-panel .body');assert '我的最终笔记' in page.locator('.final-note-panel .body').inner_text()
+ page.reload();page.wait_for_selector('.final-note-panel .body');assert '已直接修改' in page.locator('.final-note-panel .body').inner_text()
  assert page.locator('.animation-player input[data-param="workers"]').input_value()=='12'
  page.get_by_role('button',name='全书搜索').click();page.locator('#nav-input').fill('我的最终笔记');page.locator('#nav-form button').click();page.wait_for_selector('.nav-row',state='visible');assert '最终笔记' in page.locator('.nav-row').first.inner_text()
  page.locator('.nav-row').first.click();page.wait_for_selector('.final-note-panel .body')

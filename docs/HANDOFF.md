@@ -107,3 +107,34 @@ Cloud validation: 24 Node tests and seven real Chromium browser regression group
 User clarified that the left and right should be composable tool widgets, not a borderless PDF alongside a standalone app. Added `composition.css`, a genuine optical shell on the reading widget, shared framing, narrow interactive resize seam, coordinated dock preview and opaque interior backgrounds. The existing inspector remains detachable, while the reading widget is a stable anchor that expands on detach. Same PDF engine, bookmarks, storage and annotation logic; no commercial-license changes. See DESIGN_SYSTEM.md for precise requirements. Native Mac/Safari and authenticated live Codex are still unverified.
 
 Passed 24 Node tests and eight Chromium browser groups: paired composition, refinement, responsive UI, dock flow, both optical edges, widgets, reader/backup, and index search/OCR. The pixel test measured 4,686 changed edge pixels independently for each widget on the patterned fixture. Actual screenshots: [paired](v0.11-composed.jpg), [detached](v0.11-detached.jpg), [snap preview](v0.11-snap.jpg), [dark](v0.11-dark.jpg), [stacked mobile](v0.11-mobile.jpg).
+
+
+## v0.10 — 连续阅读与 Windows 验证（2026-12-31）
+
+- 修复 Node 静态资源目录保护在 Windows 上将反斜杠路径误判为越界的问题，使用平台原生 relative/isAbsolute/sep 判断，并保留相邻目录和父级路径越界防护测试。首页和 PDF.js 资源通过 demo HTTP 回归。
+- 阅读器新增可持久化纯阅读布局，Ctrl+Shift+Space 切换讲解侧栏；PageUp/PageDown 可在阅读区切换跨页。文本输入、可编辑笔记和一般按钮焦点不被快捷键抢占。书籍页码仍保存在每本书的原位置。
+- README、设计规范、UI 及主阅读浏览器流程同步更新。25 项 Node 测试、UI 响应式、主浏览器读书全流程、widget 和玻璃浏览器回归均通过。
+- OCR 测试夹具移除 Linux 专用 DejaVu 字体硬路径，改为平台字体和 Pillow 内置字体后备。Windows 环境没有安装 Tesseract，因此真实 OCR 扫描件运行仍无法验证。本次不宣称一口气读完整书已实证。
+
+## v0.11 — Apple Books 风格封面书架反馈（2026-12-31）
+
+- 用户明确指出上版书架不像 Apple Books，要看到“一本本书排列”。从横向管理列表改成自适应真实封面网格，书名/页数/实际进度置于封面下，整本条目可点击续读。继续保留清晰导入入口和备份，重命名/确认删除从每本书的“···”菜单进入；最近阅读标记更轻，键盘聚焦时菜单显现。
+- Edge 实测桌面和手机截图、真实 PDF 封面、网格和纵向封面比例；UI 回归含继续阅读语义、隐藏管理选项、窄屏无溢出。完整两本书工作流经重命名菜单改版后仍覆盖导入、去重、进度恢复、备份与确认删除。真实 Apple Books.app 和 Mac/Safari 外观未验证。
+
+## v0.12 — 启发式阅读与 AI 服务选择
+
+- 单击对话或最终笔记的正文就地编辑。拖选可复制，键盘支持 Enter、空格、F2。Windows 的 PDF 选区使用与测量画布一致的字体，减少误选相邻页。
+- 从原文选择工具或灯泡发起提问，依次支持尝试、提示、解答。教学步骤跟随已存问答，独立对话互不影响。演示模式是预设练习。
+- 新增 CLI、API 适配器、连接测试和相关界面。服务启动方式与密钥配置见 AI_SETUP.md。默认本地演示，真实模型需显式选择。可选图片需供应商和模型支持。
+- Windows Node 测试 36 项通过。Edge 验证了教学、原文高亮、刷新、模型切换、模拟本地 API 限流与重试、常规阅读、图解、书架和浮窗。该轮自动化验证仅使用模拟接口。Hermes 未安装，图像推理待验证。
+
+### Windows 实际调用验证
+
+- 已使用 CC Switch 当前配置对应的 Claude Code CLI，经阅读器的 /api/ask 完成两次真实文字请求。以虚构的果园分拣场景测试启发式首问和带历史的错误回答。两次均返回 HTTP 200，分别约 6.5 秒和 5.5 秒。第二轮指出了「每台」与合计能力的差别，有时会连续追问两个问题。尚未验证其他真实供应商或页图。
+
+## v0.13 · 阅读外观与封面书架
+
+- 依据用户的视觉反馈调整阅读桌面、笔记、书架、搜索和 AI 设置。设计参考、色值与测量范围见 [设计规范](DESIGN_SYSTEM.md)。书架按藏书数量调整宽度，保留真实封面、导入、备份和单本菜单。README 书架图使用隔离浏览器中导入的九本原创测试 PDF 和内置样书，不会给用户添加书籍。
+- 在右上角 **Aa** 调整原纸、柔纸、夜读的亮度。纸面滤镜只改变屏幕呈现，夜读会改变图表和照片颜色。主题、每种纸面的亮度以及宽屏和窄屏布局都保存在浏览器本地。旧版夜间与纯阅读偏好仍可使用。
+- 手机宽度初次进入默认单页适宽，助手收起。桌面默认保留真实双页。两种模式之间切换时以当前实际页重新配对。进度条、百分比和书架共用当前页。点按任一侧书页可改变当前位置。保留按跨页合并的高亮标记。
+- Windows Edge 已通过 `appearance.py`、`ui_quality.py`、`reader_flow.py`、`teaching.py`、`dock_flow.py`、`widgets.py`、`glass_quality.py`、`ai_bridge.py`。包含 320px 双列书架、1,200 页测试书在窄屏下的长页码、刷新与跨布局定位、编辑与备份恢复。36 项 Node 测试通过。AI 测试使用演示或本机模拟服务。此轮没有验证原生手机、macOS、Safari 或真实账户调用。

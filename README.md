@@ -2,23 +2,23 @@
 
 **A technical reading desk with AI in the margin.** Read the original PDF as a real two-page spread. Highlight a difficult passage, explore an interactive explanation, save the note in your own words, and return to the exact passage later.
 
-![Margin — two-page reading and interactive notes](docs/v0.11-composed.jpg)
+![Margin with a soft paper spread and guided reading](docs/v0.13-reading.jpg)
 
 Margin is a local-first prototype for engineers who learn from books. It keeps the reading surface separate from the explanation: a conversation and its editable final note are anchored to the text that prompted them.
 
 ## What works today
 
-- **Read:** local PDF bookshelf, source-faithful facing pages with a cover-alignment option, page turn, zoom, table of contents, full-text search and local OCR.
+- **Read:** local PDF bookshelf, source-faithful facing pages with a cover-alignment option, page turn, zoom, table of contents, full-text search and local OCR. PageUp/PageDown navigate spreads, and Ctrl+Shift+Space toggles a reader-only layout that persists across reloads.
 - **Understand:** select and highlight text, ask questions in an independent conversation, search public reference indexes, and explore interactive figures with real parameters.
 - **Remember:** save an editable final note, animation state and references; reopen a highlight to see them. Search or jump directly to a saved passage.
 - **Arrange:** dock or detach the inspector, move it freely, and snap it back. The two glass widgets share the same optical material and a narrow resize seam; the note widget detaches and magnetically rejoins the reading widget. Both frames use procedural edge refraction on supported Chromium versions and CSS glass elsewhere. Light/dark and reduced-motion/transparency modes are supported. The refined reading surface has consistent spacing, visible contextual actions, and a compact composer that grows with text.
 - **Own your data:** PDF bytes, reading position, annotation geometry, notes and OCR results live in the browser's local database. Import once; export backups or Markdown notes. No app account or cloud library.
 
-| Floating inspector | Dark mode |
+| Local bookshelf with sample PDFs | Night reading and interactive notes |
 | --- | --- |
-| ![Floating notes](docs/v0.11-detached.jpg) | ![Dark reading](docs/v0.11-dark.jpg) |
+| ![Local book covers](docs/v0.13-shelf.jpg) | ![Dark reading](docs/v0.13-night.jpg) |
 
-[Magnetic docking preview](docs/v0.11-snap.jpg) · [Bookshelf and reading progress](docs/v0.10-library.jpg) · [Stacked mobile widgets](docs/v0.11-mobile.jpg)
+Open **Aa** to choose the original paper, soft paper or a dark page. Each remembers its own brightness. Select single pages or facing pages without losing your position. The first visit on a narrow screen opens one page at a time with the assistant tucked away. Use the panel button to bring it back. For accurate image colors, choose original paper at 100%.
 
 ## Try it
 
@@ -31,20 +31,26 @@ npm run demo
 
 Open **http://127.0.0.1:4177**. The built-in six-page sample PDF shows exactly how the paired pages and cross-page diagrams work. Demo explanations are explicitly labeled; the four interactive models (thread pool, B+ tree, TCP, cache consistency) compute their own steps locally.
 
-To try live AI, install and authenticate the official [Codex CLI](https://developers.openai.com/codex/cli/), stop the demo, and run:
+## Guided reading and AI providers
+
+Select a passage and choose **启发式提问**, or type a question and click the lightbulb. Try an answer, ask for a hint, or reveal the explanation at any point. The exchange stays with its highlight. Click the text of a reply or a final note to edit it.
+
+Run the full local bridge with the following command.
 
 ```sh
 npm start
 ```
 
-The app calls the local Codex CLI and uses your existing account/usage. It does not make the model offline. Live inference and native macOS/Safari rendering remain **unverified** in the development environment; demo success is not evidence that live inference works on your account.
+Open **AI 设置** in the top right to select Codex CLI, Claude Code CLI, Hermes Agent CLI, OpenAI or a compatible Chat Completions API, or Anthropic Messages. A new browser starts with local examples. Choose a service explicitly to enable inference. The optional connection test sends a short text prompt without any book content and may incur charges. The demo-only server rejects live requests.
+
+See [Windows setup and provider configuration / Windows 接入与启发式阅读说明](docs/AI_SETUP.md). CLI and cloud account access vary by machine. The automated suite uses simulated subprocess replies and a local HTTP fixture.
 
 ## Privacy and implementation
 
 - PDF.js renders locally; IndexedDB stores books and annotations. Keep the same localhost origin (including port). Back up before clearing browser site data.
-- Explicit explain/search actions send only the selected context and bounded adjacent PDF text; only opt-in page attachments include the relevant page image. Search explicitly requests a keyword for Wikipedia and Stack Overflow public indexes, not unrestricted web search.
+- AI actions can include an excerpt, bounded adjacent PDF text, up to eight previous exchanges, and relevant search results. Opt-in attachments include a page image. Switching providers in an existing conversation can share that history with the new provider. Search explicitly requests a keyword for Wikipedia and Stack Overflow public indexes, not unrestricted web search.
 - Model-generated visualizations are validated, bounded declarative state diagrams. They do not execute model-provided JavaScript. Built-in deterministic demonstrations are intentionally simplified, not production-system simulations.
-- The HTTP bridge is localhost-only with request-token and origin checks. The model is invoked in ephemeral read-only mode, but this prototype has not been independently security-audited. Do not expose it to the Internet or upload sensitive work documents. Third-party tools and providers have separate terms.
+- The HTTP bridge is localhost-only with request-token and origin checks. CLI adapters run in temporary directories with provider-specific tool restrictions. The bridge has not been independently security-audited. Do not expose it to the Internet or upload sensitive work documents. Third-party tools and providers have separate terms.
 - OCR requires a local Tesseract installation and appropriate language data; English OCR has been verified. No EPUB, native packaging, or automated ISBN acquisition yet.
 
 ## Develop

@@ -16,6 +16,25 @@ with sync_playwright() as p:
  page=context.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
  page.goto(base);page.wait_for_function("document.querySelector('#num').textContent.includes('2–3')")
  page.wait_for_selector('#left .textLayer span')
+ # Reader-only preference persists, shortcuts navigate, and text fields keep their normal shortcuts.
+ page.locator('#panel-toggle').click();page.wait_for_function("document.querySelector('#main').classList.contains('panel-closed')")
+ assert page.evaluate("localStorage.getItem('margin-reader-focus')==='1'")
+ page.reload();page.wait_for_function("document.querySelector('#num').textContent.includes('2–3')");page.wait_for_selector('#left .textLayer span')
+ assert page.locator('#main').evaluate("el=>el.classList.contains('panel-closed')")
+ page.keyboard.press('Control+Shift+Space');page.wait_for_function("!document.querySelector('#main').classList.contains('panel-closed')")
+ page.locator('#question').fill('');page.locator('#question').focus();page.keyboard.press('Control+Shift+Space')
+ assert page.locator('#main').evaluate("el=>!el.classList.contains('panel-closed')")
+ # PageDown advances a spread from the reader, and the prior spread remains easy to restore.
+ page.locator('#spread').click(position={'x':200,'y':220})
+ page.keyboard.press('PageDown')
+ page.wait_for_function("document.querySelector('#num').textContent.includes('4–5')")
+ page.locator('#spread').click(position={'x':200,'y':220})
+ page.keyboard.press('PageUp')
+ page.wait_for_function("document.querySelector('#num').textContent.includes('2–3')")
+ page.locator('#question').blur();page.locator('#main').click(position={'x':30,'y':120});page.keyboard.press('Control+Shift+Space')
+ page.wait_for_function("document.querySelector('#main').classList.contains('panel-closed')")
+ page.keyboard.press('Control+Shift+Space');page.wait_for_function("!document.querySelector('#main').classList.contains('panel-closed')")
+
  page.wait_for_selector('.history-new')
  page.screenshot(path=screens+'/v0.6-home.jpg',quality=92)
  def select_span(side):
@@ -30,7 +49,8 @@ with sync_playwright() as p:
  select_span('left')
  page.locator('#visual-selection').click();page.wait_for_selector('.card .animation-player')
  player=page.locator('.card .animation-player');player.get_by_role('spinbutton',name='线程数').fill('12');player.get_by_role('spinbutton',name='线程数').press('Tab');player.get_by_role('button',name='下一步').click();assert '积压 0' in player.locator('.animation-metrics').inner_text()
- page.locator('.card button',has_text='编辑').click();edited='8 个线程每秒处理 80 个任务；每秒到达 100 个请求时，队列积压 20 个。'
+ assert page.locator('.card .body').get_attribute('aria-label')=='点击修改这条笔记'
+ page.locator('.card .body').click();edited='8 个线程每秒处理 80 个任务；每秒到达 100 个请求时，队列积压 20 个。'
  page.locator('.edit').fill(edited);page.locator('.card button',has_text='保存').click();page.wait_for_function("document.querySelector('.card .body')?.textContent.includes('队列积压')")
  title=page.locator('#thread-title').inner_text()
  assert page.locator('#left .highlight').count()>0
@@ -97,7 +117,9 @@ with sync_playwright() as p:
  second.wait_for_selector('.card .body');assert second.locator('.card .body').first.inner_text()==edited
  second.locator('#library-toggle').click();second.wait_for_selector('.book-row')
  second.on('dialog',lambda d:d.accept())
- second.locator('.book-row',has_text='margin-second').get_by_role('button',name='删除').click()
+ delete_menu=second.locator('.book-row',has_text='margin-second').locator('.book-menu')
+ delete_menu.locator('summary').click()
+ delete_menu.get_by_role('button',name='删除').click()
  second.wait_for_function("document.querySelectorAll('.book-row').length===1")
  fresh.close()
  print('PASS: fresh/history/new independent conversation, two turns, physical highlight click, edited note, page turn, refresh, responsive/resize, two books, backup restore, delete. Errors:',errors)
