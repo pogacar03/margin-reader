@@ -81,3 +81,17 @@ User correction: v0.10 was visually separated into a document on the left and a 
 - Left widget anchors the workspace and expands when the note widget detaches or closes. Right widget moves freely within the app, previews its full-height dock slot, and snaps back with the existing transition. The central handle really resizes the modules via mouse or keyboard. No data or conversation is recreated by joining or separating.
 - Both rims use the existing procedural optical maps (using actual CSS bevel size); opaque inner surfaces prevent text ghosting during overlap. The same shape/material continues on mobile in a vertical stack, with a thinner rim and no floating interaction. Night, reduced motion/transparency, two-page layout, and focus mode remain.
 - Validation checks real aligned bounds, identical radius, both optical edge changes on a known patterned backdrop, actual seam resizing, detach/preview/rejoin, note persistence and dark contrast. No external code or assets, no additional dependencies.
+
+
+## Design reference — Cloche: modular utility surfaces (2027-01-02, proposed direction)
+
+Reference: [Cloche's public product screenshots](https://x.com/ai_puer/status/2139232158413918605), [project and interaction description](https://github.com/Khizarshah01/cloche). The Pane view groups different-purpose modules inside one coherent optical surface; Deck presents the same data as layered cards with a compact icon dock. This is a native macOS example, not a claim that Margin can use the same system material.
+
+Transferable visual grammar for the next Margin design pass:
+- Treat the reading and AI/notes widgets as parts of a shared desktop composition. Keep their outer radii, rim material, spacing and alignment consistent. Nested tools use quieter, translucent surfaces without repeated outlines. Keep the book and longer notes opaque and legible.
+- Design by information and action, not a generic card template. Give selected text, note, explanation, diagram and progress their own suitable representation. Use a compact graph or large meaningful number only when it helps comprehension, never fabricated metrics.
+- Use a small contextual icon dock with clear tooltips and keyboard labels instead of a full second app header. Consider expanding a selected diagram or note within its widget, folding other tools back rather than covering the reading source. Preserve navigation and the user's context.
+- Reuse the same tools and data across compact, expanded, docked and floating states. Use short, interruptible transitions with the existing magnetic dock and reduced-motion fallback. The deck metaphor is an optional secondary-view pattern, not a replacement for facing-page reading.
+- Keep the material optically coherent and responsive to the surrounding surface; avoid copying the saturated reference wallpaper, excessive color, or decorative card stacking.
+
+Acceptance: compare the same sample PDF and real anchored note at fixed viewports; verify resize, detach/rejoin, annotation edit/reopen, dark mode, reduced motion/transparency and legibility. Do not ship a UI change merely for a screenshot. No external code, images, icons, native permissions or dependencies adopted in this design-research step.
